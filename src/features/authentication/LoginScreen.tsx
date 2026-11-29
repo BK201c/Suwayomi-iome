@@ -3,6 +3,7 @@ import { Lock, RefreshCw, WifiOff } from 'lucide-react';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
 import { AppInitializer } from '@/base/AppInitializer.ts';
+import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { t } from '@/i18n/index.ts';
 
 interface LoginScreenProps {
@@ -34,7 +35,8 @@ export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
                 await AppInitializer.start();
             }
         } catch (err) {
-            setLoginError(err instanceof Error ? err.message : t`Login failed`);
+            const msg = getErrorMessage(err);
+            setLoginError(msg || t`Login failed`);
         }
     };
 
@@ -55,8 +57,8 @@ export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
 
                 {connectionError && !isAuthRequired ? (
                     <div className="space-y-4">
-                        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs leading-relaxed text-rose-300">
-                            {connectionError.message}
+                        <div className="max-h-28 overflow-y-auto break-words rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs leading-relaxed text-rose-300">
+                            {getErrorMessage(connectionError)}
                         </div>
                         <button
                             type="button"
@@ -98,7 +100,9 @@ export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
                             />
                         </div>
                         {loginError && (
-                            <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-xs text-rose-400">{loginError}</p>
+                            <p className="max-h-28 overflow-y-auto break-words rounded-xl bg-rose-500/10 px-3 py-2 text-xs leading-relaxed text-rose-400">
+                                {loginError}
+                            </p>
                         )}
                         <button
                             type="submit"

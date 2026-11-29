@@ -7,8 +7,15 @@
  */
 
 /* oxlint-disable max-classes-per-file */
-import { jsonSaveParse } from '@/lib/HelperFunctions.ts';
 import { SubpathUtil } from '@/lib/utils/SubpathUtil.ts';
+
+const jsonSaveParse = <T = any>(...args: Parameters<typeof JSON.parse>): T | null => {
+    try {
+        return JSON.parse(...args);
+    } catch {
+        return null;
+    }
+};
 
 const THIRD_PARTY_KEYS = ['mui-mode'];
 

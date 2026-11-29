@@ -110,9 +110,10 @@ export abstract class BaseClient<Client, ClientConfig, Fetcher> {
     private static getBaseUrl(): string {
         const { hostname, port, protocol } = window.location;
 
+        const fallbackOrigin = `${protocol}//${hostname}${port.length ? `:${port}` : ''}`;
         const defaultUrl = import.meta.env.DEV
-            ? import.meta.env.VITE_SERVER_URL_DEFAULT
-            : `${protocol}//${hostname}${port.length ? `:${port}` : ''}`;
+            ? import.meta.env.VITE_SERVER_URL_DEFAULT || fallbackOrigin
+            : fallbackOrigin;
 
         const serverBaseURL = AppStorage.local.getItemParsed(BaseClient.BASE_URL_KEY, defaultUrl);
 

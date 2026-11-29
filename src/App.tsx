@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ApolloProvider } from '@apollo/client/react';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
@@ -12,6 +12,38 @@ import { ToastHost } from '@/components/ui/ToastHost.tsx';
 import { ModalHost } from '@/components/ui/ModalHost.tsx';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { LoginScreen } from '@/features/authentication/LoginScreen.tsx';
+
+class AppErrorBoundary extends Component<
+    { children: ReactNode },
+    { error: Error | null }
+> {
+    state: { error: Error | null } = { error: null };
+
+    static getDerivedStateFromError(error: Error) {
+        return { error };
+    }
+
+    render() {
+        if (this.state.error) {
+            return (
+                <div className="flex min-h-dvh items-center justify-center bg-bg px-4 text-fg">
+                    <div className="w-full max-w-md space-y-3 rounded-3xl border border-rose-500/30 bg-surface p-6">
+                        <h1 className="text-base font-bold text-rose-400">Runtime Error</h1>
+                        <p className="text-xs break-words text-muted">{this.state.error.message}</p>
+                        <button
+                            type="button"
+                            onClick={() => window.location.reload()}
+                            className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white"
+                        >
+                            Reload
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+        return this.props.children;
+    }
+}
 
 // Route code-splitting for lean initial load
 const LibraryPage = lazy(() => import('@/pages/LibraryPage.tsx').then((m) => ({ default: m.LibraryPage })));
@@ -147,12 +179,14 @@ function AppContent() {
 
 export function App() {
     return (
-        <ApolloProvider client={requestManager.graphQLClient.client}>
-            <BrowserRouter basename={SubpathUtil.getRouterBasename()}>
-                <AppContent />
-                <ModalHost />
-                <ToastHost />
-            </BrowserRouter>
-        </ApolloProvider>
+        <AppErrorBoundary>
+            <ApolloProvider client={requestManager.graphQLClient.client}>
+                <BrowserRouter basename={SubpathUtil.getRouterBasename()}>
+                    <AppContent />
+                    <ModalHost />
+                    <ToastHost />
+                </BrowserRouter>
+            </ApolloProvider>
+        </AppErrorBoundary>
     );
 }

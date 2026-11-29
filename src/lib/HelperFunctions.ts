@@ -20,15 +20,29 @@ export const jsonSaveParse = <T = any>(...args: Parameters<typeof JSON.parse>): 
 };
 
 export const getErrorMessage = (error: unknown): string => {
+    let raw = '';
     if (error instanceof Error || CombinedGraphQLErrors.is(error)) {
-        return error.message;
+        raw = error.message;
+    } else if (error != null) {
+        raw = `${error}`;
     }
+    return formatCleanError(raw);
+};
 
-    if (error == null) {
-        return '';
+export const formatCleanError = (raw: string): string => {
+    if (!raw) return '';
+    // Strip GraphQL wrapper prefix and Java/Kotlin stack trace tails
+    let clean = raw
+        .replace(/^Exception while fetching data \([^)]+\)\s*:\s*/i, '')
+        .split(/\r?\n\s*at\s+/)[0]
+        .split(/\r?\n\r?\n/)[0]
+        .trim();
+    // Collapse duplicated "msg. java.lang.Exception: msg."
+    const javaExcIdx = clean.search(/\s+(?:java|kotlin|suwayomi)\.[a-zA-Z0-9_.]+Exception\b/);
+    if (javaExcIdx > 0) {
+        clean = clean.slice(0, javaExcIdx).trim();
     }
-
-    return `${error}`;
+    return clean || raw.slice(0, 200);
 };
 
 export const getValueFromObject = <T>(obj: Record<string, any>, key: string): T => {

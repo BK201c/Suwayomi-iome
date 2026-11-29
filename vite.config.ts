@@ -2,7 +2,7 @@ import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react-swc';
 import { d } from 'koration';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import type { RuntimeCaching } from 'workbox-build';
 
@@ -32,18 +32,23 @@ const createCacheFirstRuntimeCache = (
   },
 });
 
-export default defineConfig(({ command }) => ({
-  base: command === 'serve' ? process.env.VITE_SUBPATH || '/' : './',
+export default defineConfig(({ command, mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const port = Number(env.PORT || process.env.PORT) || 3000;
+  const serverTarget = env.VITE_SERVER_URL_DEFAULT || process.env.VITE_SERVER_URL_DEFAULT;
+
+  return {
+  base: command === 'serve' ? env.VITE_SUBPATH || '/' : './',
   build: {
     outDir: 'build',
     target: 'es2022',
   },
   server: {
-    port: Number(process.env.PORT) || 5173,
-    proxy: process.env.VITE_SERVER_URL_DEFAULT
+    port,
+    proxy: serverTarget
       ? {
           '/api': {
-            target: process.env.VITE_SERVER_URL_DEFAULT,
+            target: serverTarget,
             changeOrigin: true,
             ws: true,
           },
@@ -117,4 +122,5 @@ export default defineConfig(({ command }) => ({
       },
     },
   ],
-}));
+};
+});
