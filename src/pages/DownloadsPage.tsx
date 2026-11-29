@@ -6,9 +6,10 @@ import { DownloaderState } from '@/lib/graphql/generated/graphql-base.types.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { AuthenticatedImage } from '@/components/ui/AuthenticatedImage.tsx';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
-import { t } from '@/i18n/index.ts';
+import { useLingui } from '@/i18n/index.ts';
 
 export function DownloadsPage() {
+    const { t } = useLingui();
     const { data, loading } = requestManager.useGetDownloadStatus();
 
     useEffect(() => {
@@ -42,12 +43,12 @@ export function DownloadsPage() {
                                 {isRunning ? (
                                     <>
                                         <Pause className="h-3.5 w-3.5" />
-                                        Pause
+                                        {t`Pause`}
                                     </>
                                 ) : (
                                     <>
                                         <Play className="h-3.5 w-3.5" />
-                                        Resume
+                                        {t`Resume`}
                                     </>
                                 )}
                             </button>
@@ -66,10 +67,10 @@ export function DownloadsPage() {
 
             <div className="mx-auto max-w-4xl px-3 pt-3 sm:px-4">
                 {loading && !status ? (
-                    <LoadingPlaceholder label="Loading download queue..." />
+                    <LoadingPlaceholder label={t`Loading download queue...`} />
                 ) : queue.length === 0 ? (
                     <div className="flex min-h-[45dvh] items-center justify-center text-sm text-muted">
-                        Download queue is empty.
+                        {t`Download queue is empty.`}
                     </div>
                 ) : (
                     <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
@@ -81,6 +82,7 @@ export function DownloadsPage() {
                                         <AuthenticatedImage
                                             src={item.manga.thumbnailUrl}
                                             alt={item.manga.title}
+                                            compact
                                             aspectClassName="h-12 w-9 rounded-lg"
                                         />
                                     </Link>

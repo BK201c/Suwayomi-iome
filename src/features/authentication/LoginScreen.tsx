@@ -4,7 +4,7 @@ import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
 import { AppInitializer } from '@/base/AppInitializer.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
-import { t } from '@/i18n/index.ts';
+import { useLingui } from '@/i18n/index.ts';
 
 interface LoginScreenProps {
     connectionError?: Error | null;
@@ -12,6 +12,7 @@ interface LoginScreenProps {
 }
 
 export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
+    const { t } = useLingui();
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [loginError, setLoginError] = useState<string | null>(null);
@@ -41,7 +42,7 @@ export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
     };
 
     return (
-        <div className="flex min-h-dvh items-center justify-center bg-bg px-4 py-8 text-fg">
+        <main className="flex min-h-dvh items-center justify-center bg-bg px-4 py-8 text-fg">
             <div className="w-full max-w-sm rounded-3xl border border-border bg-surface p-6 shadow-2xl">
                 <div className="mb-5 flex items-center gap-3">
                     <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent">
@@ -73,7 +74,7 @@ export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
                     <form onSubmit={handleLogin} className="space-y-3.5">
                         <div>
                             <label htmlFor="suwayomi-user" className="mb-1 block text-xs font-medium text-muted">
-                                Username
+                                {t`Username`}
                             </label>
                             <input
                                 id="suwayomi-user"
@@ -87,7 +88,7 @@ export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
                         </div>
                         <div>
                             <label htmlFor="suwayomi-pass" className="mb-1 block text-xs font-medium text-muted">
-                                Password
+                                {t`Password`}
                             </label>
                             <input
                                 id="suwayomi-pass"
@@ -109,11 +110,11 @@ export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
                             disabled={loading}
                             className="inline-flex w-full items-center justify-center rounded-2xl bg-accent px-4 py-3 text-sm font-semibold text-white shadow-sm hover:brightness-110 disabled:opacity-60"
                         >
-                            {loading ? t`Loading...` : 'Sign in'}
+                            {loading ? t`Loading...` : t`Sign in`}
                         </button>
                     </form>
                 )}
             </div>
-        </div>
+        </main>
     );
 }

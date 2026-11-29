@@ -9,6 +9,7 @@ import type {
 } from '@/lib/graphql/generated/graphql.ts';
 import { MangaCoverCard } from '@/components/manga/MangaCoverCard.tsx';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
+import { useLingui } from '@/i18n/index.ts';
 
 type SourceFeed = 'popular' | 'latest' | 'search';
 
@@ -19,19 +20,20 @@ function PaginatedResultGrid({
     loadPage: (page: number) => Promise<unknown>;
     pages: ReturnType<typeof requestManager.useGetSourcePopularMangas>[1];
 }) {
+    const { t } = useLingui();
     const lastPage = pages[pages.length - 1];
     const isLoading = !pages.length || !!lastPage?.isLoading;
     const hasNextPage = !!lastPage?.data?.fetchSourceManga?.hasNextPage;
     const mangas = pages.flatMap((p) => p.data?.fetchSourceManga?.mangas ?? []);
 
     if (isLoading && !mangas.length) {
-        return <LoadingPlaceholder label="Fetching source entries..." />;
+        return <LoadingPlaceholder label={t`Fetching source entries...`} />;
     }
 
     if (mangas.length === 0) {
         return (
             <div className="flex min-h-[45dvh] items-center justify-center text-sm text-muted">
-                No results returned from source.
+                {t`No results returned from source.`}
             </div>
         );
     }
@@ -57,7 +59,7 @@ function PaginatedResultGrid({
                         onClick={() => loadPage(pages.length)}
                         className="rounded-full bg-surface-elevated px-6 py-2.5 text-xs font-semibold text-fg ring-1 ring-border hover:bg-surface-hover disabled:opacity-50"
                     >
-                        {lastPage?.isLoading ? 'Loading...' : 'Load more'}
+                        {lastPage?.isLoading ? t`Loading...` : t`Load more`}
                     </button>
                 </div>
             )}
@@ -83,6 +85,7 @@ function SearchFeed({ sourceId, query }: { sourceId: string; query: string }) {
 export function SourceMangasPage() {
     const { sourceId = '0' } = useParams<{ sourceId: string }>();
     const navigate = useNavigate();
+    const { t } = useLingui();
 
     const [feed, setFeed] = useState<SourceFeed>('popular');
     const [searchInput, setSearchInput] = useState('');
@@ -110,7 +113,7 @@ export function SourceMangasPage() {
                     <button
                         type="button"
                         onClick={() => navigate(-1)}
-                        aria-label="Back"
+                        aria-label={t`Back`}
                         className="rounded-xl p-2 text-fg hover:bg-surface-hover"
                     >
                         <ArrowLeft className="h-5 w-5" />
@@ -130,7 +133,7 @@ export function SourceMangasPage() {
                             type="search"
                             value={searchInput}
                             onChange={(e) => setSearchInput(e.target.value)}
-                            placeholder="Search this source..."
+                            placeholder={t`Search this source...`}
                             className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-muted"
                         />
                         {searchInput && (
@@ -141,7 +144,7 @@ export function SourceMangasPage() {
                                     setSubmittedQuery('');
                                     if (feed === 'search') setFeed('popular');
                                 }}
-                                aria-label="Clear search"
+                                aria-label={t`Close`}
                                 className="rounded-lg p-1 text-muted hover:text-fg"
                             >
                                 <X className="h-4 w-4" />
@@ -159,7 +162,7 @@ export function SourceMangasPage() {
                                     : 'bg-surface-elevated text-muted hover:text-fg'
                             }`}
                         >
-                            Popular
+                            {t`Popular`}
                         </button>
                         {source?.supportsLatest && (
                             <button
@@ -171,7 +174,7 @@ export function SourceMangasPage() {
                                         : 'bg-surface-elevated text-muted hover:text-fg'
                                 }`}
                             >
-                                Latest
+                                {t`Latest`}
                             </button>
                         )}
                         {submittedQuery && (
@@ -184,20 +187,20 @@ export function SourceMangasPage() {
                                         : 'bg-surface-elevated text-muted hover:text-fg'
                                 }`}
                             >
-                                Search: {submittedQuery}
+                                {t`Search`}: {submittedQuery}
                             </button>
                         )}
                     </div>
                 </div>
             </header>
 
-            <div className="px-3 pt-3 sm:px-4">
+            <main className="px-3 pt-3 sm:px-4">
                 {feed === 'popular' && <PopularFeed sourceId={sourceId} />}
                 {feed === 'latest' && <LatestFeed sourceId={sourceId} />}
                 {feed === 'search' && submittedQuery && (
                     <SearchFeed key={submittedQuery} sourceId={sourceId} query={submittedQuery} />
                 )}
-            </div>
+            </main>
         </div>
     );
 }

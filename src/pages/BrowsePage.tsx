@@ -21,13 +21,16 @@ import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholde
 import { languageCodeToName } from '@/base/utils/Languages.ts';
 import { Notifications } from '@/base/notification/Notifications.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
-import { t } from '@/i18n/index.ts';
+import { useLingui } from '@/i18n/index.ts';
 
 type BrowseTab = 'sources' | 'extensions';
+const EXT_PAGE_SIZE = 60;
 
 export function BrowsePage() {
+    const { t } = useLingui();
     const [tab, setTab] = useState<BrowseTab>('sources');
     const [query, setQuery] = useState('');
+    const [visibleExtCount, setVisibleExtCount] = useState(EXT_PAGE_SIZE);
     const [refreshingExts, setRefreshingExts] = useState(false);
 
     const { data: sourcesData, loading: sourcesLoading } = requestManager.useGetSourceList();
@@ -59,12 +62,17 @@ export function BrowsePage() {
         });
     }, [extData, query]);
 
+    const visibleExtensions = useMemo(
+        () => extensions.slice(0, visibleExtCount),
+        [extensions, visibleExtCount],
+    );
+
     const handleRefreshExtensions = async () => {
         setRefreshingExts(true);
         try {
             await requestManager.getExtensionListFetch().response;
             await refetchExts();
-            Notifications.success('Extension repository updated');
+            Notifications.success(t`Extension repository updated`);
         } catch (err) {
             Notifications.error(t`Failed to update`, getErrorMessage(err));
         } finally {
@@ -102,7 +110,7 @@ export function BrowsePage() {
                                 type="button"
                                 onClick={handleRefreshExtensions}
                                 disabled={refreshingExts}
-                                aria-label="Refresh extensions"
+                                aria-label={t`Refresh`}
                                 className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg"
                             >
                                 <RefreshCw
@@ -114,7 +122,6 @@ export function BrowsePage() {
                 </div>
 
                 <div className="space-y-2.5 px-4 pb-3">
-                    {/* Segmented tabs */}
                     <div className="grid grid-cols-2 rounded-2xl bg-surface-elevated p-1">
                         {(
                             [
@@ -135,14 +142,16 @@ export function BrowsePage() {
                         ))}
                     </div>
 
-                    {/* Search filter */}
                     <div className="flex items-center gap-2 rounded-xl bg-surface-elevated px-3 py-2">
                         <Search className="h-4 w-4 shrink-0 text-muted" />
                         <input
                             type="search"
                             value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            placeholder={tab === 'sources' ? 'Filter sources...' : 'Filter extensions...'}
+                            onChange={(e) => {
+                                setQuery(e.target.value);
+                                setVisibleExtCount(EXT_PAGE_SIZE);
+                            }}
+                            placeholder={tab === 'sources' ? t`Filter sources...` : t`Filter extensions...`}
                             className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-muted"
                         />
                     </div>
@@ -152,12 +161,12 @@ export function BrowsePage() {
             <div className="mx-auto max-w-4xl px-3 pt-3 sm:px-4">
                 {tab === 'sources' ? (
                     sourcesLoading && !sourcesData ? (
-                        <LoadingPlaceholder label="Loading sources..." />
+                        <LoadingPlaceholder label={t`Loading sources...`} />
                     ) : Object.keys(groupedSources).length === 0 ? (
                         <div className="flex min-h-[45dvh] flex-col items-center justify-center gap-2 text-center text-muted">
                             <Compass className="h-8 w-8 opacity-50" />
-                            <p className="text-sm font-medium text-fg">No sources available</p>
-                            <p className="text-xs">Install an extension in the Extensions tab first.</p>
+                            <p className="text-sm font-medium text-fg">{t`No sources available`}</p>
+                            <p className="text-xs">{t`Install an extension in the Extensions tab first.`}</p>
                         </div>
                     ) : (
                         <div className="space-y-5">
@@ -181,6 +190,7 @@ export function BrowsePage() {
                                                         <AuthenticatedImage
                                                             src={source.iconUrl}
                                                             alt={source.displayName}
+                                                            compact
                                                             wrapperClassName="h-10 w-10 shrink-0 rounded-xl"
                                                         />
                                                         <div className="min-w-0">
@@ -189,7 +199,7 @@ export function BrowsePage() {
                                                             </div>
                                                             <div className="text-[11px] text-muted">
                                                                 {languageCodeToName(source.lang)}
-                                                                {source.supportsLatest ? ' · Latest supported' : ''}
+                                                                {source.supportsLatest ? ` · ${t`Latest supported`}` : ''}
                                                             </div>
                                                         </div>
                                                     </Link>
@@ -214,69 +224,84 @@ export function BrowsePage() {
                         </div>
                     )
                 ) : extLoading && !extData ? (
-                    <LoadingPlaceholder label="Loading extensions..." />
+                    <LoadingPlaceholder label={t`Loading extensions...`} />
                 ) : (
-                    <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
-                        {extensions.map((ext) => (
-                            <div
-                                key={ext.pkgName}
-                                className="flex items-center gap-3 px-3.5 py-2.5"
-                            >
-                                <AuthenticatedImage
-                                    src={ext.iconUrl}
-                                    alt={ext.name}
-                                    wrapperClassName="h-10 w-10 shrink-0 rounded-xl"
-                                />
-                                <div className="min-w-0 flex-1">
-                                    <div className="flex items-center gap-1.5">
-                                        <span className="truncate text-sm font-semibold text-fg">{ext.name}</span>
-                                        <span className="rounded-md bg-surface-elevated px-1.5 py-0.5 text-[10px] font-medium text-muted">
-                                            v{ext.versionName}
-                                        </span>
+                    <div className="space-y-4">
+                        <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
+                            {visibleExtensions.map((ext) => (
+                                <div
+                                    key={ext.pkgName}
+                                    className="flex items-center gap-3 px-3.5 py-2.5"
+                                >
+                                    <AuthenticatedImage
+                                        src={ext.iconUrl}
+                                        alt={ext.name}
+                                        compact
+                                        wrapperClassName="h-10 w-10 shrink-0 rounded-xl"
+                                    />
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center gap-1.5">
+                                            <span className="truncate text-sm font-semibold text-fg">{ext.name}</span>
+                                            <span className="rounded-md bg-surface-elevated px-1.5 py-0.5 text-[10px] font-medium text-muted">
+                                                v{ext.versionName}
+                                            </span>
+                                        </div>
+                                        <div className="text-[11px] text-muted">
+                                            {languageCodeToName(ext.lang)}
+                                        </div>
                                     </div>
-                                    <div className="text-[11px] text-muted">
-                                        {languageCodeToName(ext.lang)}
-                                    </div>
-                                </div>
 
-                                <div className="flex shrink-0 items-center gap-1">
-                                    {ext.hasUpdate && (
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                updateExtension(ext.pkgName, ext.isObsolete, ExtensionAction.UPDATE)
-                                            }
-                                            className="rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white"
-                                        >
-                                            {t`Update`}
-                                        </button>
-                                    )}
-                                    {ext.isInstalled ? (
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                updateExtension(ext.pkgName, ext.isObsolete, ExtensionAction.UNINSTALL)
-                                            }
-                                            aria-label={t`Uninstall`}
-                                            className="rounded-xl bg-surface-elevated p-2 text-muted hover:text-rose-400"
-                                        >
-                                            <Trash2 className="h-4 w-4" />
-                                        </button>
-                                    ) : (
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                updateExtension(ext.pkgName, ext.isObsolete, ExtensionAction.INSTALL)
-                                            }
-                                            className="inline-flex items-center gap-1 rounded-xl bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent hover:text-white"
-                                        >
-                                            <Download className="h-3.5 w-3.5" />
-                                            {t`Install`}
-                                        </button>
-                                    )}
+                                    <div className="flex shrink-0 items-center gap-1">
+                                        {ext.hasUpdate && (
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    updateExtension(ext.pkgName, ext.isObsolete, ExtensionAction.UPDATE)
+                                                }
+                                                className="rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white"
+                                            >
+                                                {t`Update`}
+                                            </button>
+                                        )}
+                                        {ext.isInstalled ? (
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    updateExtension(ext.pkgName, ext.isObsolete, ExtensionAction.UNINSTALL)
+                                                }
+                                                aria-label={t`Uninstall`}
+                                                className="rounded-xl bg-surface-elevated p-2 text-muted hover:text-rose-400"
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </button>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    updateExtension(ext.pkgName, ext.isObsolete, ExtensionAction.INSTALL)
+                                                }
+                                                className="inline-flex items-center gap-1 rounded-xl bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent hover:text-white"
+                                            >
+                                                <Download className="h-3.5 w-3.5" />
+                                                {t`Install`}
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
+                            ))}
+                        </div>
+
+                        {extensions.length > visibleExtCount && (
+                            <div className="flex justify-center pb-4">
+                                <button
+                                    type="button"
+                                    onClick={() => setVisibleExtCount((c) => c + EXT_PAGE_SIZE)}
+                                    className="rounded-full bg-surface-elevated px-5 py-2 text-xs font-semibold text-fg ring-1 ring-border hover:bg-surface-hover"
+                                >
+                                    {t`Show more`} ({visibleExtCount}/{extensions.length})
+                                </button>
                             </div>
-                        ))}
+                        )}
                     </div>
                 )}
             </div>

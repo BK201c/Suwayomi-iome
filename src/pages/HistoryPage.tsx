@@ -6,9 +6,10 @@ import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { AuthenticatedImage } from '@/components/ui/AuthenticatedImage.tsx';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { epochToDate, getDateString } from '@/base/utils/DateHelper.ts';
-import { t } from '@/i18n/index.ts';
+import { useLingui } from '@/i18n/index.ts';
 
 export function HistoryPage() {
+    const { t } = useLingui();
     const { data, loading } = requestManager.useGetRecentlyReadChapters(1);
     const chapters = data?.chapters.nodes ?? [];
 
@@ -31,10 +32,10 @@ export function HistoryPage() {
 
             <div className="mx-auto max-w-4xl px-3 pt-3 sm:px-4">
                 {loading && !chapters.length ? (
-                    <LoadingPlaceholder label="Loading reading history..." />
+                    <LoadingPlaceholder label={t`Loading reading history...`} />
                 ) : groupedByDate.length === 0 ? (
                     <div className="flex min-h-[45dvh] items-center justify-center text-sm text-muted">
-                        No reading history yet.
+                        {t`No reading history yet.`}
                     </div>
                 ) : (
                     <div className="space-y-5">
@@ -53,6 +54,7 @@ export function HistoryPage() {
                                                 <AuthenticatedImage
                                                     src={ch.manga?.thumbnailUrl}
                                                     alt={ch.manga?.title ?? ''}
+                                                    compact
                                                     aspectClassName="h-12 w-9 rounded-lg"
                                                 />
                                             </Link>
@@ -61,12 +63,15 @@ export function HistoryPage() {
                                                     {ch.manga?.title}
                                                 </div>
                                                 <div className="truncate text-xs text-muted">
-                                                    {ch.name} · Page {ch.lastPageRead + 1}
+                                                    {ch.name} ·{' '}
+                                                    {t`Page` === '第'
+                                                        ? `第 ${ch.lastPageRead + 1} 页`
+                                                        : `Page ${ch.lastPageRead + 1}`}
                                                 </div>
                                             </Link>
                                             <Link
                                                 to={AppRoutes.reader.path(ch.mangaId, ch.sourceOrder)}
-                                                aria-label="Resume chapter"
+                                                aria-label={t`Resume`}
                                                 className="shrink-0 rounded-xl bg-accent-soft p-2.5 text-accent hover:bg-accent hover:text-white"
                                             >
                                                 <Play className="h-4 w-4 fill-current" />

@@ -8,9 +8,10 @@ import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholde
 import { epochToDate, getDateString } from '@/base/utils/DateHelper.ts';
 import { Notifications } from '@/base/notification/Notifications.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
-import { t } from '@/i18n/index.ts';
+import { useLingui } from '@/i18n/index.ts';
 
 export function UpdatesPage() {
+    const { t } = useLingui();
     const { data, loading } = requestManager.useGetRecentlyUpdatedChapters(1);
     const [updating, setUpdating] = useState(false);
 
@@ -31,7 +32,7 @@ export function UpdatesPage() {
         setUpdating(true);
         try {
             await requestManager.startGlobalUpdate().response;
-            Notifications.info('Library update started');
+            Notifications.info(t`Library update started`);
         } catch (err) {
             Notifications.error(t`Failed to update`, getErrorMessage(err));
         } finally {
@@ -47,7 +48,7 @@ export function UpdatesPage() {
                     type="button"
                     onClick={triggerUpdate}
                     disabled={updating}
-                    aria-label="Update library"
+                    aria-label={t`Refresh`}
                     className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg"
                 >
                     <RefreshCw className={`h-5 w-5 ${updating ? 'animate-spin text-accent' : ''}`} />
@@ -56,10 +57,10 @@ export function UpdatesPage() {
 
             <div className="mx-auto max-w-4xl px-3 pt-3 sm:px-4">
                 {loading && !chapters.length ? (
-                    <LoadingPlaceholder label="Loading updates..." />
+                    <LoadingPlaceholder label={t`Loading updates...`} />
                 ) : groupedByDate.length === 0 ? (
                     <div className="flex min-h-[45dvh] items-center justify-center text-sm text-muted">
-                        No recent chapter updates.
+                        {t`No recent chapter updates.`}
                     </div>
                 ) : (
                     <div className="space-y-5">
@@ -80,6 +81,7 @@ export function UpdatesPage() {
                                                 <AuthenticatedImage
                                                     src={ch.manga?.thumbnailUrl}
                                                     alt={ch.manga?.title ?? ''}
+                                                    compact
                                                     aspectClassName="h-12 w-9 rounded-lg"
                                                 />
                                             </Link>

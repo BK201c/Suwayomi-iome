@@ -11,7 +11,7 @@ import type {
 } from '@/lib/graphql/generated/graphql.ts';
 import { MangaCoverCard } from '@/components/manga/MangaCoverCard.tsx';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
-import { t } from '@/i18n/index.ts';
+import { useLingui } from '@/i18n/index.ts';
 
 interface SourceSearchResult {
     sourceId: string;
@@ -22,6 +22,7 @@ interface SourceSearchResult {
 
 export function GlobalSearchPage() {
     const navigate = useNavigate();
+    const { t } = useLingui();
     const { data: sourcesData } = requestManager.useGetSourceList();
 
     const [query, setQuery] = useState('');
@@ -81,7 +82,7 @@ export function GlobalSearchPage() {
                     <button
                         type="button"
                         onClick={() => navigate(-1)}
-                        aria-label="Back"
+                        aria-label={t`Back`}
                         className="rounded-xl p-2 text-fg hover:bg-surface-hover"
                     >
                         <ArrowLeft className="h-5 w-5" />
@@ -107,12 +108,12 @@ export function GlobalSearchPage() {
                 </form>
             </header>
 
-            <div className="mx-auto max-w-5xl space-y-6 px-3 pt-4 sm:px-4">
+            <main className="mx-auto max-w-5xl space-y-6 px-3 pt-4 sm:px-4">
                 {searching ? (
-                    <LoadingPlaceholder label="Searching across installed sources..." />
+                    <LoadingPlaceholder label={t`Searching across installed sources...`} />
                 ) : results.length === 0 ? (
                     <div className="flex min-h-[45dvh] items-center justify-center text-sm text-muted">
-                        Enter a title to search across installed sources.
+                        {t`Enter a title to search across installed sources.`}
                     </div>
                 ) : (
                     results.map((group) => (
@@ -128,7 +129,7 @@ export function GlobalSearchPage() {
                         </section>
                     ))
                 )}
-            </div>
+            </main>
         </div>
     );
 }

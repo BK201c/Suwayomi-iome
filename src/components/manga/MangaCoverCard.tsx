@@ -99,9 +99,11 @@ export function MangaCoverCard({
                     </div>
                 )}
 
-                <p className="pointer-events-none absolute inset-x-0 bottom-0 line-clamp-2 px-2.5 pb-2 text-xs font-medium leading-tight text-white drop-shadow-sm">
-                    {manga.title}
-                </p>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 px-2.5 pt-3 pb-2">
+                    <p className="line-clamp-2 text-xs font-medium leading-snug text-white drop-shadow-sm">
+                        {manga.title}
+                    </p>
+                </div>
             </div>
         </Link>
     );

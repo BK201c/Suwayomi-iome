@@ -2,9 +2,10 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, Globe, History, Info, Settings } from 'lucide-react';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
-import { t } from '@/i18n/index.ts';
+import { useLingui } from '@/i18n/index.ts';
 
 export function MorePage() {
+    const { t } = useLingui();
     const { data } = requestManager.useGetAbout();
     const about = data?.aboutServer;
 
@@ -44,15 +45,15 @@ export function MorePage() {
                     <div className="rounded-2xl border border-border/70 bg-surface p-4">
                         <div className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wider text-muted uppercase">
                             <Info className="h-3.5 w-3.5 text-accent" />
-                            <span>Server Info</span>
+                            <span>{t`Server Info`}</span>
                         </div>
                         <dl className="space-y-1 text-xs">
                             <div className="flex justify-between">
-                                <dt className="text-muted">Server</dt>
+                                <dt className="text-muted">{t`Server`}</dt>
                                 <dd className="font-medium text-fg">{about.name}</dd>
                             </div>
                             <div className="flex justify-between">
-                                <dt className="text-muted">Version</dt>
+                                <dt className="text-muted">{t`Version`}</dt>
                                 <dd className="font-medium text-fg">
                                     {about.version} ({about.buildType})
                                 </dd>

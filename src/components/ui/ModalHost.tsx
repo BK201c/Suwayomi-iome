@@ -42,7 +42,6 @@ function NativeModalItem({ modal }: { modal: PendingModal }) {
 
         return () => {
             cleanupOutside?.();
-            if (dialog.open) dialog.close();
         };
     }, [modal.id]);
 

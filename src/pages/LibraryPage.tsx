@@ -10,7 +10,6 @@ import {
     X,
 } from 'lucide-react';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
-import { Categories } from '@/features/category/services/Categories.ts';
 import { GET_CATEGORIES_LIBRARY } from '@/lib/graphql/category/CategoryQuery.ts';
 import type {
     GetCategoriesLibraryQuery,
@@ -25,7 +24,7 @@ import { Notifications } from '@/base/notification/Notifications.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { useThemeStore } from '@/state/themeStore.ts';
 import { AppStorage } from '@/lib/storage/AppStorage.ts';
-import { t } from '@/i18n/index.ts';
+import { useLingui } from '@/i18n/index.ts';
 
 type LibrarySortBy = 'title' | 'unread' | 'inLibraryAt' | 'latestUploaded' | 'latestFetched';
 
@@ -48,6 +47,7 @@ const DEFAULT_OPTIONS: LibraryOptions = {
 const OPTIONS_STORAGE_KEY = 'iome_library_options';
 
 export function LibraryPage() {
+    const { t } = useLingui();
     const { gridColumns, setGridColumns } = useThemeStore();
 
     const [options, setOptions] = useState<LibraryOptions>(() => ({
@@ -214,7 +214,7 @@ export function LibraryPage() {
                                     setSearchQuery('');
                                     setSearchOpen(false);
                                 }}
-                                aria-label="Close search"
+                                aria-label={t`Close`}
                                 className="rounded-lg p-1 text-muted hover:text-fg"
                             >
                                 <X className="h-4 w-4" />
@@ -253,7 +253,7 @@ export function LibraryPage() {
                                         setSelectMode((v) => !v);
                                         setSelectedIds(new Set());
                                     }}
-                                    aria-label="Select"
+                                    aria-label={t`Select`}
                                     className={`rounded-xl p-2 transition-colors ${
                                         selectMode
                                             ? 'bg-accent-soft text-accent'
@@ -293,9 +293,9 @@ export function LibraryPage() {
                                     }`}
                                 >
                                     {cat.name}
-                                    {(cat.mangas?.totalCount ?? 0) > 0 && (
-                                        <span className={`ml-1.5 ${active ? 'text-white/80' : 'text-muted/75'}`}>
-                                            {cat.mangas.totalCount}
+                                    {active && (
+                                        <span className="ml-1.5 text-white/80">
+                                            {filteredMangas.length}
                                         </span>
                                     )}
                                 </button>
@@ -308,16 +308,16 @@ export function LibraryPage() {
             {/* Grid body */}
             <div className="px-3 pt-3 sm:px-4">
                 {(catLoading || mangasLoading) && !filteredMangas.length ? (
-                    <LoadingPlaceholder label="Loading library..." />
+                    <LoadingPlaceholder label={t`Loading library...`} />
                 ) : filteredMangas.length === 0 ? (
                     <div className="flex min-h-[45dvh] flex-col items-center justify-center gap-2 text-center text-muted">
                         <p className="text-sm font-medium text-fg">
-                            {searchQuery ? 'No matching manga' : 'Your library is empty'}
+                            {searchQuery ? t`No matching manga` : t`Your library is empty`}
                         </p>
                         <p className="text-xs text-muted">
                             {searchQuery
-                                ? 'Try clearing the search query or filters.'
-                                : 'Add manga from Browse to start building your collection.'}
+                                ? t`Try clearing the search query or filters.`
+                                : t`Add manga from Browse to start building your collection.`}
                         </p>
                     </div>
                 ) : (
@@ -339,12 +339,14 @@ export function LibraryPage() {
             {/* Batch action bar */}
             {selectMode && selectedIds.size > 0 && (
                 <div className="frosted-bar fixed inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-2xl border border-border px-3.5 py-2.5 shadow-2xl md:bottom-5">
-                    <span className="text-xs font-semibold text-fg">{selectedIds.size} selected</span>
+                    <span className="text-xs font-semibold text-fg">
+                        {selectedIds.size} {t`selected`}
+                    </span>
                     <div className="flex items-center gap-1.5">
                         <button
                             type="button"
                             onClick={() => handleBatchAction('download')}
-                            title="Download unread"
+                            aria-label="Download unread"
                             className="rounded-xl bg-surface-elevated p-2 text-fg hover:bg-surface-hover"
                         >
                             <Download className="h-4 w-4" />
@@ -352,7 +354,7 @@ export function LibraryPage() {
                         <button
                             type="button"
                             onClick={() => handleBatchAction('mark_as_read')}
-                            title="Mark as read"
+                            aria-label={t`Mark all read`}
                             className="rounded-xl bg-surface-elevated p-2 text-fg hover:bg-surface-hover"
                         >
                             <BookCheck className="h-4 w-4" />
@@ -376,9 +378,9 @@ export function LibraryPage() {
                         <div className="flex flex-wrap gap-2">
                             {(
                                 [
-                                    ['unread', 'Unread'],
-                                    ['downloaded', 'Downloaded'],
-                                    ['bookmarked', 'Bookmarked'],
+                                    ['unread', t`Unread`],
+                                    ['downloaded', t`Downloaded`],
+                                    ['bookmarked', t`Bookmarked`],
                                 ] as const
                             ).map(([key, label]) => {
                                 const val = options[key];
@@ -400,7 +402,7 @@ export function LibraryPage() {
                                         }`}
                                     >
                                         {label}
-                                        {val === true ? ' · Only' : val === false ? ' · Excluded' : ''}
+                                        {val === true ? ` · ${t`Only`}` : val === false ? ` · ${t`Excluded`}` : ''}
                                     </button>
                                 );
                             })}
@@ -416,17 +418,17 @@ export function LibraryPage() {
                                 className="inline-flex items-center gap-1 rounded-full bg-surface-elevated px-3 py-1 text-xs font-medium text-fg"
                             >
                                 <ArrowUpDown className="h-3.5 w-3.5 text-accent" />
-                                {options.sortDesc ? 'Descending' : 'Ascending'}
+                                {options.sortDesc ? t`Descending` : t`Ascending`}
                             </button>
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                             {(
                                 [
-                                    ['title', 'Title'],
-                                    ['unread', 'Unread count'],
-                                    ['latestUploaded', 'Latest chapter'],
-                                    ['latestFetched', 'Date fetched'],
-                                    ['inLibraryAt', 'Date added'],
+                                    ['title', t`Title`],
+                                    ['unread', t`Unread count`],
+                                    ['latestUploaded', t`Latest chapter`],
+                                    ['latestFetched', t`By date fetched`],
+                                    ['inLibraryAt', t`Date added`],
                                 ] as const
                             ).map(([val, label]) => (
                                 <button
@@ -446,7 +448,7 @@ export function LibraryPage() {
                     </div>
 
                     <div className="space-y-2">
-                        <h3 className="text-xs font-semibold tracking-wider text-muted uppercase">Grid columns</h3>
+                        <h3 className="text-xs font-semibold tracking-wider text-muted uppercase">{t`Grid columns`}</h3>
                         <div className="flex flex-wrap gap-2">
                             {(['auto', 2, 3, 4, 5, 6] as const).map((cols) => (
                                 <button
@@ -459,7 +461,7 @@ export function LibraryPage() {
                                             : 'bg-surface-elevated text-muted hover:text-fg'
                                     }`}
                                 >
-                                    {cols === 'auto' ? 'Auto' : cols}
+                                    {cols === 'auto' ? t`Auto` : cols}
                                 </button>
                             ))}
                         </div>
