@@ -1,0 +1,285 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+    Compass,
+    Download,
+    Globe,
+    Pin,
+    PinOff,
+    RefreshCw,
+    Search,
+    Trash2,
+} from 'lucide-react';
+import { requestManager } from '@/lib/requests/RequestManager.ts';
+import { Sources } from '@/features/source/services/Sources.ts';
+import { getSourceMetadata, updateSourceMetadata } from '@/features/source/services/SourceMetadata.ts';
+import { updateExtension } from '@/features/extension/Extensions.utils.ts';
+import { ExtensionAction } from '@/features/extension/Extensions.types.ts';
+import { AppRoutes } from '@/base/AppRoute.constants.ts';
+import { AuthenticatedImage } from '@/components/ui/AuthenticatedImage.tsx';
+import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
+import { languageCodeToName } from '@/base/utils/Languages.ts';
+import { Notifications } from '@/base/notification/Notifications.ts';
+import { getErrorMessage } from '@/lib/HelperFunctions.ts';
+import { t } from '@/i18n/index.ts';
+
+type BrowseTab = 'sources' | 'extensions';
+
+export function BrowsePage() {
+    const [tab, setTab] = useState<BrowseTab>('sources');
+    const [query, setQuery] = useState('');
+    const [refreshingExts, setRefreshingExts] = useState(false);
+
+    const { data: sourcesData, loading: sourcesLoading } = requestManager.useGetSourceList();
+    const { data: extData, loading: extLoading, refetch: refetchExts } = requestManager.useGetExtensionList();
+
+    const groupedSources = useMemo(() => {
+        const list = sourcesData?.sources.nodes ?? [];
+        const q = query.trim().toLowerCase();
+        const filtered = q
+            ? list.filter(
+                  (s) =>
+                      s.displayName.toLowerCase().includes(q) ||
+                      s.lang.toLowerCase().includes(q),
+              )
+            : list;
+        return Sources.groupByLanguage(filtered, { withPinnedGroup: true });
+    }, [sourcesData, query]);
+
+    const extensions = useMemo(() => {
+        const list = extData?.extensions.nodes ?? [];
+        const q = query.trim().toLowerCase();
+        const filtered = q
+            ? list.filter((e) => e.name.toLowerCase().includes(q) || e.lang.toLowerCase().includes(q))
+            : list;
+        return [...filtered].sort((a, b) => {
+            if (a.hasUpdate !== b.hasUpdate) return a.hasUpdate ? -1 : 1;
+            if (a.isInstalled !== b.isInstalled) return a.isInstalled ? -1 : 1;
+            return a.name.localeCompare(b.name);
+        });
+    }, [extData, query]);
+
+    const handleRefreshExtensions = async () => {
+        setRefreshingExts(true);
+        try {
+            await requestManager.getExtensionListFetch().response;
+            await refetchExts();
+            Notifications.success('Extension repository updated');
+        } catch (err) {
+            Notifications.error(t`Failed to update`, getErrorMessage(err));
+        } finally {
+            setRefreshingExts(false);
+        }
+    };
+
+    const togglePinSource = async (
+        source: NonNullable<typeof sourcesData>['sources']['nodes'][number],
+    ) => {
+        const currentPinned = getSourceMetadata(source).isPinned;
+        try {
+            await updateSourceMetadata(source, 'isPinned', !currentPinned);
+        } catch (err) {
+            Notifications.error(t`Failed to save changes`, getErrorMessage(err));
+        }
+    };
+
+    return (
+        <div className="min-h-dvh">
+            <header className="frosted-bar sticky top-0 z-20 border-b border-border pt-[env(safe-area-inset-top)]">
+                <div className="flex h-13 items-center justify-between gap-2 px-4">
+                    <h1 className="text-lg font-bold tracking-tight text-fg">{t`Browse`}</h1>
+                    <div className="flex items-center gap-1">
+                        <Link
+                            to={AppRoutes.sources.children.searchAll.path()}
+                            aria-label={t`Global search`}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-surface-elevated px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-hover"
+                        >
+                            <Globe className="h-3.5 w-3.5 text-accent" />
+                            <span>{t`Global search`}</span>
+                        </Link>
+                        {tab === 'extensions' && (
+                            <button
+                                type="button"
+                                onClick={handleRefreshExtensions}
+                                disabled={refreshingExts}
+                                aria-label="Refresh extensions"
+                                className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg"
+                            >
+                                <RefreshCw
+                                    className={`h-4.5 w-4.5 ${refreshingExts ? 'animate-spin text-accent' : ''}`}
+                                />
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                <div className="space-y-2.5 px-4 pb-3">
+                    {/* Segmented tabs */}
+                    <div className="grid grid-cols-2 rounded-2xl bg-surface-elevated p-1">
+                        {(
+                            [
+                                ['sources', t`Sources`],
+                                ['extensions', t`Extensions`],
+                            ] as const
+                        ).map(([id, label]) => (
+                            <button
+                                key={id}
+                                type="button"
+                                onClick={() => setTab(id)}
+                                className={`rounded-xl py-1.5 text-xs font-semibold transition-colors ${
+                                    tab === id ? 'bg-accent text-white shadow-xs' : 'text-muted hover:text-fg'
+                                }`}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Search filter */}
+                    <div className="flex items-center gap-2 rounded-xl bg-surface-elevated px-3 py-2">
+                        <Search className="h-4 w-4 shrink-0 text-muted" />
+                        <input
+                            type="search"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder={tab === 'sources' ? 'Filter sources...' : 'Filter extensions...'}
+                            className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-muted"
+                        />
+                    </div>
+                </div>
+            </header>
+
+            <div className="mx-auto max-w-4xl px-3 pt-3 sm:px-4">
+                {tab === 'sources' ? (
+                    sourcesLoading && !sourcesData ? (
+                        <LoadingPlaceholder label="Loading sources..." />
+                    ) : Object.keys(groupedSources).length === 0 ? (
+                        <div className="flex min-h-[45dvh] flex-col items-center justify-center gap-2 text-center text-muted">
+                            <Compass className="h-8 w-8 opacity-50" />
+                            <p className="text-sm font-medium text-fg">No sources available</p>
+                            <p className="text-xs">Install an extension in the Extensions tab first.</p>
+                        </div>
+                    ) : (
+                        <div className="space-y-5">
+                            {Object.entries(groupedSources).map(([lang, group]) => (
+                                <div key={lang} className="space-y-1.5">
+                                    <h2 className="px-1 text-xs font-semibold tracking-wider text-muted uppercase">
+                                        {languageCodeToName(lang)}
+                                    </h2>
+                                    <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
+                                        {group.map((source) => {
+                                            const pinned = getSourceMetadata(source).isPinned;
+                                            return (
+                                                <div
+                                                    key={source.id}
+                                                    className="flex items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-surface-hover"
+                                                >
+                                                    <Link
+                                                        to={AppRoutes.sources.children.browse.path(source.id)}
+                                                        className="flex min-w-0 flex-1 items-center gap-3"
+                                                    >
+                                                        <AuthenticatedImage
+                                                            src={source.iconUrl}
+                                                            alt={source.displayName}
+                                                            wrapperClassName="h-10 w-10 shrink-0 rounded-xl"
+                                                        />
+                                                        <div className="min-w-0">
+                                                            <div className="truncate text-sm font-semibold text-fg">
+                                                                {source.displayName}
+                                                            </div>
+                                                            <div className="text-[11px] text-muted">
+                                                                {languageCodeToName(source.lang)}
+                                                                {source.supportsLatest ? ' · Latest supported' : ''}
+                                                            </div>
+                                                        </div>
+                                                    </Link>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => togglePinSource(source)}
+                                                        aria-label={pinned ? 'Unpin source' : 'Pin source'}
+                                                        className="rounded-xl p-2 text-muted hover:bg-surface-elevated hover:text-fg"
+                                                    >
+                                                        {pinned ? (
+                                                            <PinOff className="h-4 w-4 text-accent" />
+                                                        ) : (
+                                                            <Pin className="h-4 w-4" />
+                                                        )}
+                                                    </button>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )
+                ) : extLoading && !extData ? (
+                    <LoadingPlaceholder label="Loading extensions..." />
+                ) : (
+                    <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
+                        {extensions.map((ext) => (
+                            <div
+                                key={ext.pkgName}
+                                className="flex items-center gap-3 px-3.5 py-2.5"
+                            >
+                                <AuthenticatedImage
+                                    src={ext.iconUrl}
+                                    alt={ext.name}
+                                    wrapperClassName="h-10 w-10 shrink-0 rounded-xl"
+                                />
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="truncate text-sm font-semibold text-fg">{ext.name}</span>
+                                        <span className="rounded-md bg-surface-elevated px-1.5 py-0.5 text-[10px] font-medium text-muted">
+                                            v{ext.versionName}
+                                        </span>
+                                    </div>
+                                    <div className="text-[11px] text-muted">
+                                        {languageCodeToName(ext.lang)}
+                                    </div>
+                                </div>
+
+                                <div className="flex shrink-0 items-center gap-1">
+                                    {ext.hasUpdate && (
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                updateExtension(ext.pkgName, ext.isObsolete, ExtensionAction.UPDATE)
+                                            }
+                                            className="rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white"
+                                        >
+                                            {t`Update`}
+                                        </button>
+                                    )}
+                                    {ext.isInstalled ? (
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                updateExtension(ext.pkgName, ext.isObsolete, ExtensionAction.UNINSTALL)
+                                            }
+                                            aria-label={t`Uninstall`}
+                                            className="rounded-xl bg-surface-elevated p-2 text-muted hover:text-rose-400"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </button>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                updateExtension(ext.pkgName, ext.isObsolete, ExtensionAction.INSTALL)
+                                            }
+                                            className="inline-flex items-center gap-1 rounded-xl bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent hover:text-white"
+                                        >
+                                            <Download className="h-3.5 w-3.5" />
+                                            {t`Install`}
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}

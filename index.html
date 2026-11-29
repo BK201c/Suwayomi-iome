@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Suwayomi" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0b0d1a" />
+    <title>Suwayomi</title>
+    <meta
+      name="description"
+      content="Modern mobile-first web client for Suwayomi Server"
+    />
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="shortcut icon" href="./favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./site.webmanifest" crossorigin="anonymous" />
+    <script>
+      (function () {
+        try {
+          var baseTag = document.querySelector('base');
+          var subpath = baseTag
+            ? baseTag.href.replace(window.location.origin, '').slice(0, -1)
+            : '';
+          var raw = window.localStorage.getItem(
+            'suwayomi_webui_' + subpath + '_iome_theme_settings',
+          );
+          var parsed = raw ? JSON.parse(raw) : null;
+          var preset = (parsed && parsed.preset) || 'indigo';
+          var theme =
+            preset === 'system'
+              ? window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'indigo'
+                : 'light'
+              : preset;
+          var root = document.documentElement;
+          root.dataset.theme = theme;
+          if (theme === 'light') {
+            root.classList.remove('dark');
+            document
+              .querySelector('meta[name="theme-color"]')
+              ?.setAttribute('content', '#f6f7fb');
+          } else if (theme === 'amoled') {
+            root.classList.add('dark');
+            document
+              .querySelector('meta[name="theme-color"]')
+              ?.setAttribute('content', '#000000');
+          } else {
+            root.classList.add('dark');
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

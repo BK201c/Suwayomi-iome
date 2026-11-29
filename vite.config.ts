@@ -1,0 +1,120 @@
+import path from 'node:path';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react-swc';
+import { d } from 'koration';
+import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
+import type { RuntimeCaching } from 'workbox-build';
+
+const createCacheFirstRuntimeCache = (
+  cache: Omit<RuntimeCaching, 'handler'>,
+): RuntimeCaching => ({
+  ...cache,
+  handler: 'CacheFirst',
+  options: {
+    ...cache.options,
+    expiration: {
+      purgeOnQuotaError: true,
+      ...cache.options.expiration,
+      matchOptions: {
+        ignoreVary: true,
+        ...cache.options.expiration?.matchOptions,
+      },
+    },
+    cacheableResponse: {
+      statuses: [0, 200],
+      ...cache.options.cacheableResponse,
+    },
+    matchOptions: {
+      ignoreVary: true,
+      ...cache.options.matchOptions,
+    },
+  },
+});
+
+export default defineConfig(({ command }) => ({
+  base: command === 'serve' ? process.env.VITE_SUBPATH || '/' : './',
+  build: {
+    outDir: 'build',
+    target: 'es2022',
+  },
+  server: {
+    port: Number(process.env.PORT) || 5173,
+    proxy: process.env.VITE_SERVER_URL_DEFAULT
+      ? {
+          '/api': {
+            target: process.env.VITE_SERVER_URL_DEFAULT,
+            changeOrigin: true,
+            ws: true,
+          },
+        }
+      : undefined,
+  },
+  resolve: {
+    alias: {
+      '@': path.resolve(import.meta.dirname, './src'),
+    },
+  },
+  plugins: [
+    tailwindcss(),
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      manifest: false,
+      workbox: {
+        globPatterns: [],
+        runtimeCaching: [
+          createCacheFirstRuntimeCache({
+            urlPattern: ({ url }) =>
+              /\/chapter\/[0-9]+\/page\/[0-9]+/g.test(url.pathname),
+            options: {
+              cacheName: 'image-cache-chapter-pages',
+              expiration: {
+                maxAgeSeconds: d(1).days.inWholeSeconds,
+                maxEntries: 2500,
+              },
+            },
+          }),
+          createCacheFirstRuntimeCache({
+            urlPattern: ({ url }) =>
+              /\/manga\/[0-9]+\/thumbnail/g.test(url.pathname),
+            options: {
+              cacheName: 'image-cache-manga-thumbnails',
+              expiration: {
+                maxAgeSeconds: d(1).days.inWholeSeconds,
+                maxEntries: 5000,
+              },
+            },
+          }),
+          createCacheFirstRuntimeCache({
+            urlPattern: ({ url }) => url.pathname.includes('/extension/icon/'),
+            options: {
+              cacheName: 'image-cache-extension-icons',
+              expiration: {
+                maxAgeSeconds: d(365).days.inWholeSeconds,
+                maxEntries: 300,
+              },
+            },
+          }),
+          createCacheFirstRuntimeCache({
+            urlPattern: ({ request }) => request.destination === 'image',
+            options: {
+              cacheName: 'image-cache-other',
+              expiration: {
+                maxAgeSeconds: d(4).days.inWholeSeconds,
+                maxEntries: 500,
+              },
+            },
+          }),
+        ],
+      },
+    }),
+    {
+      name: 'inject-base-tag',
+      enforce: 'post',
+      transformIndexHtml() {
+        return { tags: [{ tag: 'base', attrs: { href: '/' } }] };
+      },
+    },
+  ],
+}));

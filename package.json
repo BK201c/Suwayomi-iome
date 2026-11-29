@@ -1,0 +1,48 @@
+{
+  "name": "suwayomi-iome",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "build-md5": "find build -type f | sort | xargs md5sum | awk '{ print $1 }' | tr -d '\\n' | md5sum | awk '{ print $1 }' > md5sum"
+  },
+  "dependencies": {
+    "@apollo/client": "4.2.12",
+    "apollo-upload-client": "20.0.0",
+    "dayjs": "1.11.23",
+    "dompurify": "3.4.14",
+    "fuse.js": "7.5.0",
+    "graphql": "17.0.2",
+    "graphql-tag": "2.12.7",
+    "graphql-ws": "6.2.1",
+    "immer": "11.1.18",
+    "koration": "1.0.0",
+    "lodash": "4.18.1",
+    "lucide-react": "^0.511.0",
+    "p-limit": "7.3.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-router-dom": "^7.6.0",
+    "rxjs": "7.8.2",
+    "vaul": "^1.1.2",
+    "zustand": "5.0.15"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.8",
+    "@types/lodash": "4.17.25",
+    "@types/node": "^22.15.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "@vitejs/plugin-react-swc": "4.3.3",
+    "tailwindcss": "^4.1.8",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vite-plugin-pwa": "^1.0.0",
+    "workbox-build": "^7.3.0",
+    "workbox-window": "^7.3.0"
+  }
+}

@@ -1,0 +1,115 @@
+import { useState } from 'react';
+import { Lock, RefreshCw, WifiOff } from 'lucide-react';
+import { requestManager } from '@/lib/requests/RequestManager.ts';
+import { AuthManager } from '@/features/authentication/AuthManager.ts';
+import { AppInitializer } from '@/base/AppInitializer.ts';
+import { t } from '@/i18n/index.ts';
+
+interface LoginScreenProps {
+    connectionError?: Error | null;
+    onRetry?: () => void;
+}
+
+export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [loginError, setLoginError] = useState<string | null>(null);
+    const [loginMutation, { loading }] = requestManager.useLoginUser();
+
+    const { isAuthRequired } = AuthManager.useSession();
+
+    const handleLogin = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoginError(null);
+        try {
+            const res = await loginMutation({
+                variables: { username, password },
+            });
+            const payload = res.data?.login;
+            if (payload?.accessToken && payload?.refreshToken) {
+                AuthManager.setTokens(payload.accessToken, payload.refreshToken);
+                AuthManager.setAuthInitialized(true);
+                requestManager.processQueues();
+                AppInitializer.reset();
+                await AppInitializer.start();
+            }
+        } catch (err) {
+            setLoginError(err instanceof Error ? err.message : t`Login failed`);
+        }
+    };
+
+    return (
+        <div className="flex min-h-dvh items-center justify-center bg-bg px-4 py-8 text-fg">
+            <div className="w-full max-w-sm rounded-3xl border border-border bg-surface p-6 shadow-2xl">
+                <div className="mb-5 flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+                        {isAuthRequired ? <Lock className="h-5 w-5" /> : <WifiOff className="h-5 w-5" />}
+                    </div>
+                    <div>
+                        <h1 className="text-lg font-bold tracking-tight text-fg">Suwayomi iome</h1>
+                        <p className="text-xs text-muted">
+                            {isAuthRequired ? t`Sign in to continue` : t`Unable to reach server`}
+                        </p>
+                    </div>
+                </div>
+
+                {connectionError && !isAuthRequired ? (
+                    <div className="space-y-4">
+                        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs leading-relaxed text-rose-300">
+                            {connectionError.message}
+                        </div>
+                        <button
+                            type="button"
+                            onClick={onRetry}
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-3 text-sm font-semibold text-white shadow-sm hover:brightness-110 active:scale-[0.99]"
+                        >
+                            <RefreshCw className="h-4 w-4" />
+                            {t`Retry`}
+                        </button>
+                    </div>
+                ) : (
+                    <form onSubmit={handleLogin} className="space-y-3.5">
+                        <div>
+                            <label htmlFor="suwayomi-user" className="mb-1 block text-xs font-medium text-muted">
+                                Username
+                            </label>
+                            <input
+                                id="suwayomi-user"
+                                type="text"
+                                autoComplete="username"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                className="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-sm text-fg outline-none focus:border-accent"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label htmlFor="suwayomi-pass" className="mb-1 block text-xs font-medium text-muted">
+                                Password
+                            </label>
+                            <input
+                                id="suwayomi-pass"
+                                type="password"
+                                autoComplete="current-password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                className="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-sm text-fg outline-none focus:border-accent"
+                                required
+                            />
+                        </div>
+                        {loginError && (
+                            <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-xs text-rose-400">{loginError}</p>
+                        )}
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="inline-flex w-full items-center justify-center rounded-2xl bg-accent px-4 py-3 text-sm font-semibold text-white shadow-sm hover:brightness-110 disabled:opacity-60"
+                        >
+                            {loading ? t`Loading...` : 'Sign in'}
+                        </button>
+                    </form>
+                )}
+            </div>
+        </div>
+    );
+}
