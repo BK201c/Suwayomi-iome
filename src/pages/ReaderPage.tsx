@@ -504,22 +504,26 @@ export function ReaderPage() {
                   ? { backgroundColor: '#ffffff', color: '#111322' }
                   : { backgroundColor: '#202125', color: '#eef0ff' };
 
+    const isFullscreenViewport = isPaged || !isVertical;
+
     return (
         <div
-            className={`relative min-h-dvh select-none ${
+            className={`relative flex flex-col select-none ${
+                isFullscreenViewport ? 'h-dvh overflow-hidden' : 'min-h-dvh'
+            } ${
                 global.ignoreSafeArea
                     ? ''
                     : 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
             }`}
             style={bgStyle}
         >
-            <main>
+            <main className={isFullscreenViewport ? 'min-h-0 flex-1' : 'flex-1'}>
                 {chaptersLoading || (pagesLoading && !pages.length) ? (
-                    <div className="flex min-h-dvh items-center justify-center">
+                    <div className="flex h-full min-h-[70dvh] items-center justify-center">
                         <LoadingPlaceholder label={t`Loading pages...`} />
                     </div>
                 ) : pagesError ? (
-                    <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-4 text-center">
+                    <div className="flex h-full min-h-[70dvh] flex-col items-center justify-center gap-3 px-4 text-center">
                         <p className="text-sm text-rose-400">{t`Failed to load chapter pages.`}</p>
                         <button
                             type="button"

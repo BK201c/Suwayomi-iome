@@ -8,9 +8,10 @@
 
 import { AppStorage } from '@/lib/storage/AppStorage.ts';
 import type { RefreshAccessTokenMutation } from '@/lib/graphql/generated/graphql.ts';
+import { AuthMode } from '@/lib/graphql/generated/graphql-base.types.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
+import { getServerBaseUrl, trySilentAutoLogin } from '@/features/authentication/AuthService.ts';
 import type { AbortableApolloMutationResponse } from '@/lib/requests/RequestManager.ts';
-import { SubpathUtil } from '@/lib/utils/SubpathUtil.ts';
 import { ControlledPromise } from '@/lib/ControlledPromise.ts';
 import { d } from 'koration';
 import dayjs from 'dayjs';
@@ -62,6 +63,18 @@ export abstract class BaseClient<Client, ClientConfig, Fetcher> {
         BaseClient.onTokenRefreshComplete = callback;
     }
 
+    protected static async recoverSession(): Promise<boolean> {
+        if (AuthManager.canAutoLogin()) {
+            const ok = await trySilentAutoLogin();
+            if (ok) {
+                BaseClient.onTokenRefreshComplete?.();
+                return true;
+            }
+        }
+        AuthManager.removeTokens();
+        return false;
+    }
+
     protected static async refreshAccessToken(
         refreshFn: (refreshToken: string) => AbortableApolloMutationResponse<RefreshAccessTokenMutation>,
     ): Promise<RefreshAccessTokenMutation | null | undefined> {
@@ -73,6 +86,12 @@ export abstract class BaseClient<Client, ClientConfig, Fetcher> {
         }
 
         if (!refreshToken) {
+            if (await BaseClient.recoverSession()) {
+                const recoveredToken = AuthManager.getAccessToken();
+                if (recoveredToken) {
+                    return { refreshToken: { accessToken: recoveredToken } } as RefreshAccessTokenMutation;
+                }
+            }
             throw new Error('No refresh token found');
         }
 
@@ -93,12 +112,20 @@ export abstract class BaseClient<Client, ClientConfig, Fetcher> {
                 throw new Error('No refreshed access token returned');
             }
 
+            AuthManager.setAuthMode(AuthMode.UiLogin);
+            AuthManager.setAuthRequired(true);
             AuthManager.setAccessToken(data.refreshToken.accessToken);
 
             BaseClient.onTokenRefreshComplete?.();
 
             return data;
         } catch (e) {
+            if (await BaseClient.recoverSession()) {
+                const recoveredToken = AuthManager.getAccessToken();
+                if (recoveredToken) {
+                    return { refreshToken: { accessToken: recoveredToken } } as RefreshAccessTokenMutation;
+                }
+            }
             AuthManager.removeTokens();
             throw e;
         } finally {
@@ -108,16 +135,7 @@ export abstract class BaseClient<Client, ClientConfig, Fetcher> {
     }
 
     private static getBaseUrl(): string {
-        const { hostname, port, protocol } = window.location;
-
-        const fallbackOrigin = `${protocol}//${hostname}${port.length ? `:${port}` : ''}`;
-        const defaultUrl = import.meta.env.DEV
-            ? import.meta.env.VITE_SERVER_URL_DEFAULT || fallbackOrigin
-            : fallbackOrigin;
-
-        const serverBaseURL = AppStorage.local.getItemParsed(BaseClient.BASE_URL_KEY, defaultUrl);
-
-        return SubpathUtil.maybeAddAsSuffix(serverBaseURL);
+        return getServerBaseUrl();
     }
 
     public getBaseUrl(): string {

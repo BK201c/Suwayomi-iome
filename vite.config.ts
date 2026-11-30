@@ -52,6 +52,10 @@ export default defineConfig(({ command, mode }) => {
             changeOrigin: true,
             ws: true,
           },
+          '/login.html': {
+            target: serverTarget,
+            changeOrigin: true,
+          },
         }
       : undefined,
   },

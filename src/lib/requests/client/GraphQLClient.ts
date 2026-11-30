@@ -23,9 +23,11 @@ import type { GraphQLFormattedError } from 'graphql';
 import { BaseClient } from '@/lib/requests/client/BaseClient.ts';
 import type { TypedTypePolicies } from '@/lib/graphql/generated/apollo-helpers.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
+import { getFetchCredentials } from '@/features/authentication/AuthService.ts';
 import type { RefreshAccessTokenMutation } from '@/lib/graphql/generated/graphql.ts';
 import type { AbortableApolloMutationResponse } from '@/lib/requests/RequestManager.ts';
 import type { ChapterNodeList } from '@/lib/graphql/generated/graphql-base.types.ts';
+import { AuthMode } from '@/lib/graphql/generated/graphql-base.types.ts';
 import { getUniqueId } from '@/lib/HelperFunctions.ts';
 import { AppInitializer } from '@/base/AppInitializer.ts';
 
@@ -347,35 +349,48 @@ export class GraphQLClient extends BaseClient<ApolloClient, ApolloClient.Options
                 );
             }
 
-            if (!CombinedGraphQLErrors.is(error)) {
-                return undefined;
-            }
-
             if (['USER_LOGIN', 'REFRESH_ACCESS_TOKEN'].includes(operation.operationName ?? '')) {
                 return undefined;
             }
 
-            if (!this.isAuthError(error.errors)) {
+            const isHttp401 = ServerError.is(error) && error.statusCode === 401;
+            const isGqlAuthError = CombinedGraphQLErrors.is(error) && this.isAuthError(error.errors);
+            if (!isHttp401 && !isGqlAuthError) {
                 return undefined;
             }
 
-            return this.refreshAccessToken().pipe(switchMap(() => forward(operation)));
+            if (operation.getContext()?._retriedAuth) {
+                AuthManager.removeTokens();
+                return undefined;
+            }
+
+            operation.setContext({
+                ...operation.getContext(),
+                _retriedAuth: true,
+            });
+
+            if (AuthManager.getAuthMode() === AuthMode.UiLogin) {
+                return this.refreshAccessToken().pipe(switchMap(() => forward(operation)));
+            }
+
+            return from(BaseClient.recoverSession()).pipe(
+                filter(Boolean),
+                switchMap(() => forward(operation)),
+            );
         });
     }
 
     private createAuthLink() {
         return new SetContextLink(({ headers }, operation) => {
             const isAuthOperation = ['USER_LOGIN', 'REFRESH_ACCESS_TOKEN'].includes(operation.operationName ?? '');
-            const isAuthRequired = AuthManager.isAuthRequired();
-            const accessToken = AuthManager.getAccessToken();
+            const authHeaders = isAuthOperation ? {} : AuthManager.getAuthHeaders();
+            const credentials = getFetchCredentials(this.getBaseUrl(), AuthManager.getAuthMode());
 
             return {
-                credentials: 'same-origin',
+                credentials,
                 headers: {
                     ...headers,
-                    ...(!isAuthOperation && isAuthRequired && accessToken
-                        ? { Authorization: `Bearer ${accessToken}` }
-                        : {}),
+                    ...authHeaders,
                 },
             };
         });
@@ -426,10 +441,11 @@ export class GraphQLClient extends BaseClient<ApolloClient, ApolloClient.Options
             },
             connectionParams: () => {
                 const isAuthRequired = AuthManager.isAuthRequired();
+                const isUiLogin = AuthManager.getAuthMode() === AuthMode.UiLogin;
                 const accessToken = AuthManager.getAccessToken();
 
                 return {
-                    Authorization: isAuthRequired && accessToken ? accessToken : undefined,
+                    Authorization: isAuthRequired && isUiLogin && accessToken ? accessToken : undefined,
                 };
             },
         });
@@ -448,7 +464,11 @@ export class GraphQLClient extends BaseClient<ApolloClient, ApolloClient.Options
 
             if (!AuthManager.isRefreshingToken() && this.isAuthError(e.payload)) {
                 try {
-                    await BaseClient.refreshAccessToken(this.handleRefreshToken);
+                    if (AuthManager.getAuthMode() === AuthMode.UiLogin) {
+                        await BaseClient.refreshAccessToken(this.handleRefreshToken);
+                    } else {
+                        await BaseClient.recoverSession();
+                    }
                     this.resetWsClient(true);
                 } catch (_) {
                     // Ignore

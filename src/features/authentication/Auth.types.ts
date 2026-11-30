@@ -6,6 +6,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+import type { AuthMode } from '@/lib/graphql/generated/graphql-base.types.ts';
+
 interface JwtHeader {
     alg: string;
     typ?: string;
@@ -30,4 +32,19 @@ export interface DecodedJwt<T extends object> {
 export interface TokenPayload {
     token: string;
     expireTimestamp: number;
+}
+
+export interface SavedCredentials {
+    authMode: AuthMode;
+    username: string;
+    password: string;
+    autoLogin: boolean;
+}
+
+export interface ServerAuthProbeResult {
+    reachable: boolean;
+    authRequired: boolean | null;
+    detectedAuthMode: AuthMode | null;
+    sessionAlreadyValid?: boolean;
+    error?: Error;
 }

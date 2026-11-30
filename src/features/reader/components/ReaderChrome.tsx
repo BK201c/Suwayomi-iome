@@ -203,18 +203,18 @@ export function ReaderChrome({
 
             {/* Top Chrome: ReaderTopBar + collapsible ReaderUtilsBar */}
             <header
-                className={`frosted-bar fixed inset-x-0 top-0 z-30 border-b border-border/60 pt-[env(safe-area-inset-top)] text-fg transition-all duration-200 ease-out ${
+                className={`frosted-bar isolate fixed inset-x-0 top-0 z-30 border-b border-border/60 pt-[env(safe-area-inset-top,0px)] text-fg transition-[transform,opacity] duration-200 ease-out ${
                     effectiveVisible
                         ? 'translate-y-0 opacity-100'
                         : 'pointer-events-none -translate-y-full opacity-0'
                 }`}
             >
-                <div className="flex h-13 items-center justify-between gap-1.5 px-2 sm:px-3">
+                <div className="relative z-10 flex h-13 items-center justify-between gap-1 px-1.5 sm:px-3">
                     <button
                         type="button"
                         onClick={onBack}
                         aria-label={t`Back`}
-                        className="shrink-0 rounded-xl p-2 text-fg hover:bg-surface-hover"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-fg hover:bg-surface-hover"
                     >
                         <ArrowLeft className="h-5 w-5" />
                     </button>
@@ -228,14 +228,14 @@ export function ReaderChrome({
                         </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-0.5">
+                    <div className="flex shrink-0 items-center">
                         {realUrl && (
                             <a
                                 href={realUrl}
                                 target="_blank"
                                 rel="noreferrer"
                                 aria-label={t`Open in browser`}
-                                className="rounded-xl p-2 text-fg hover:bg-surface-hover"
+                                className="flex h-11 w-11 items-center justify-center rounded-xl text-fg hover:bg-surface-hover"
                             >
                                 <Globe className="h-5 w-5" />
                             </a>
@@ -246,7 +246,7 @@ export function ReaderChrome({
                             onClick={onToggleBookmark}
                             disabled={!chapter}
                             aria-label={t`Bookmark chapter`}
-                            className={`rounded-xl p-2 transition-colors hover:bg-surface-hover disabled:opacity-40 ${
+                            className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors hover:bg-surface-hover disabled:opacity-40 ${
                                 chapter?.isBookmarked ? 'text-accent' : 'text-fg'
                             }`}
                         >
@@ -261,7 +261,7 @@ export function ReaderChrome({
                                 onClick={() => setMenuOpen((v) => !v)}
                                 aria-label={t`More`}
                                 aria-expanded={menuOpen}
-                                className="rounded-xl p-2 text-fg hover:bg-surface-hover"
+                                className="flex h-11 w-11 items-center justify-center rounded-xl text-fg hover:bg-surface-hover"
                             >
                                 <MoreVertical className="h-5 w-5" />
                             </button>
@@ -309,6 +309,8 @@ export function ReaderChrome({
 
                 {/* Collapsible ReaderUtilsBar */}
                 <div
+                    aria-hidden={!utilsExpanded}
+                    inert={!utilsExpanded ? true : undefined}
                     className={`grid transition-[grid-template-rows] duration-200 ease-out ${
                         utilsExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
                     }`}
@@ -413,7 +415,7 @@ export function ReaderChrome({
 
             {/* Bottom Controls: Floating horizontal seekbar row + Action Bar */}
             <footer
-                className={`fixed inset-x-0 bottom-0 z-30 transition-all duration-200 ease-out ${
+                className={`isolate fixed inset-x-0 bottom-0 z-30 transition-[transform,opacity] duration-200 ease-out ${
                     effectiveVisible
                         ? 'translate-y-0 opacity-100'
                         : 'pointer-events-none translate-y-full opacity-0'

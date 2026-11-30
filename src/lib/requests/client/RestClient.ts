@@ -8,6 +8,8 @@
 
 import { BaseClient } from '@/lib/requests/client/BaseClient.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
+import { getFetchCredentials } from '@/features/authentication/AuthService.ts';
+import { AuthMode } from '@/lib/graphql/generated/graphql-base.types.ts';
 import type { AbortableApolloMutationResponse } from '@/lib/requests/RequestManager.ts';
 import type { RefreshAccessTokenMutation } from '@/lib/graphql/generated/graphql.ts';
 
@@ -43,11 +45,13 @@ export class RestClient
             httpMethod = HttpMethod.GET,
             config,
             checkResponseIsJson = true,
+            retriedAuth = false,
         }: {
             data?: any;
             httpMethod?: HttpMethod;
             config?: RequestInit;
             checkResponseIsJson?: boolean;
+            retriedAuth?: boolean;
         } = {},
     ): Promise<Response> =>
         this.enqueueRequest(async () => {
@@ -59,34 +63,38 @@ export class RestClient
             const addBaseUrl = !isBlobOrData && !url.startsWith('http');
 
             const updatedUrl = addBaseUrl ? `${this.getBaseUrl()}${url}` : url;
-            const isAuthRequired = AuthManager.isAuthRequired();
-            const accessToken = AuthManager.getAccessToken();
+            const authMode = AuthManager.getAuthMode();
+            const authHeaders = AuthManager.getAuthHeaders();
+            const credentials = getFetchCredentials(updatedUrl, authMode);
 
             await this.awaitRateLimit(updatedUrl);
 
             let result: Response;
+            const mergedHeaders = {
+                ...authHeaders,
+                ...this.config.headers,
+                ...config?.headers,
+            };
 
             switch (httpMethod) {
                 case HttpMethod.GET:
                     result = await this.client(updatedUrl, {
                         ...this.config,
+                        credentials,
                         ...config,
                         method: httpMethod,
-                        headers: {
-                            ...(isAuthRequired && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-                            ...this.config.headers,
-                            ...config?.headers,
-                        },
+                        headers: mergedHeaders,
                     });
                     break;
                 case HttpMethod.POST:
                 case HttpMethod.PATCH:
                 case HttpMethod.DELETE:
                     result = await this.client(updatedUrl, {
-                        ...(isAuthRequired && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
                         ...this.config,
+                        credentials,
                         ...config,
                         method: httpMethod,
+                        headers: mergedHeaders,
                         body: JSON.stringify(data),
                     });
                     break;
@@ -95,13 +103,25 @@ export class RestClient
             }
 
             if (result.status === 401) {
-                await BaseClient.refreshAccessToken(this.handleRefreshToken);
-                return this.fetcher(url, { data, httpMethod, config, checkResponseIsJson });
+                if (retriedAuth) {
+                    AuthManager.removeTokens();
+                    throw new Error(`status ${result.status}: ${result.statusText}`);
+                }
+
+                if (authMode === AuthMode.UiLogin) {
+                    await BaseClient.refreshAccessToken(this.handleRefreshToken);
+                } else {
+                    const recovered = await BaseClient.recoverSession();
+                    if (!recovered) {
+                        throw new Error(`status ${result.status}: ${result.statusText}`);
+                    }
+                }
+                return this.fetcher(url, { data, httpMethod, config, checkResponseIsJson, retriedAuth: true });
             }
 
             if (result.status === 429) {
                 this.addRateLimit(updatedUrl, result.headers.get('Retry-After'));
-                return this.fetcher(url, { data, httpMethod, config, checkResponseIsJson });
+                return this.fetcher(url, { data, httpMethod, config, checkResponseIsJson, retriedAuth });
             }
 
             if (result.status !== 200) {

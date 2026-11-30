@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BookOpen, Eye, Palette, SlidersHorizontal, Sparkles, Zap } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet.tsx';
 import {
     isPagedReaderMode,
@@ -26,34 +27,45 @@ interface ReaderSettingsSheetProps {
     resolvedMode: ResolvedReadingMode;
 }
 
-function SettingSection({ title, children }: { title: string; children: React.ReactNode }) {
+function IomeSection({
+    icon: Icon,
+    title,
+    children,
+}: {
+    icon: React.ComponentType<{ className?: string }>;
+    title: string;
+    children: React.ReactNode;
+}) {
     return (
-        <div className="space-y-2.5">
-            <h3 className="text-xs font-semibold tracking-wider text-muted uppercase">{title}</h3>
-            <div className="space-y-3 rounded-2xl border border-border/60 bg-surface-elevated/45 p-3.5">
+        <section className="space-y-2.5">
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted uppercase">
+                <Icon className="h-3.5 w-3.5 text-accent" />
+                <span>{title}</span>
+            </div>
+            <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
                 {children}
             </div>
-        </div>
+        </section>
     );
 }
 
-function ChipGroup<T extends string | number>({
+function IomeOptionBlock<T extends string | number>({
     label,
     value,
     options,
     onChange,
-    columnsClass = 'flex flex-wrap gap-1.5',
+    gridClass = 'flex flex-wrap gap-2',
 }: {
     label: string;
     value: T;
     options: { id: T; label: string }[];
     onChange: (val: T) => void;
-    columnsClass?: string;
+    gridClass?: string;
 }) {
     return (
-        <div className="space-y-1.5">
-            <div className="text-xs font-medium text-muted">{label}</div>
-            <div className={columnsClass}>
+        <div className="space-y-2.5 px-4 py-3.5">
+            <div className="text-sm font-medium text-fg">{label}</div>
+            <div className={gridClass}>
                 {options.map((opt) => {
                     const active = opt.id === value;
                     return (
@@ -61,10 +73,10 @@ function ChipGroup<T extends string | number>({
                             key={String(opt.id)}
                             type="button"
                             onClick={() => onChange(opt.id)}
-                            className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                            className={`rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
                                 active
-                                    ? 'bg-accent text-white shadow-xs'
-                                    : 'bg-surface text-muted ring-1 ring-border/70 hover:text-fg'
+                                    ? 'bg-accent-soft text-accent ring-1 ring-accent/40'
+                                    : 'bg-surface-elevated text-muted hover:text-fg'
                             }`}
                         >
                             {opt.label}
@@ -76,35 +88,49 @@ function ChipGroup<T extends string | number>({
     );
 }
 
-function SwitchRow({
+function IomeToggleRow({
     label,
+    subtitle,
     checked,
     onChange,
-    indented = false,
+    subtle = false,
 }: {
     label: string;
+    subtitle?: string;
     checked: boolean;
     onChange: (next: boolean) => void;
-    indented?: boolean;
+    subtle?: boolean;
 }) {
     return (
-        <label
-            className={`flex cursor-pointer items-center justify-between gap-3 py-1 ${
-                indented ? 'border-l-2 border-accent/40 pl-3' : ''
+        <button
+            type="button"
+            role="switch"
+            aria-checked={checked}
+            onClick={() => onChange(!checked)}
+            className={`flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-hover ${
+                subtle ? 'bg-surface-elevated/35 pl-7' : ''
             }`}
         >
-            <span className="text-sm font-medium text-fg">{label}</span>
-            <input
-                type="checkbox"
-                checked={checked}
-                onChange={(e) => onChange(e.target.checked)}
-                className="h-4.5 w-4.5 shrink-0 accent-accent"
-            />
-        </label>
+            <div className="min-w-0">
+                <div className="text-sm font-medium text-fg">{label}</div>
+                {subtitle && <div className="mt-0.5 text-xs text-muted">{subtitle}</div>}
+            </div>
+            <span
+                className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors ${
+                    checked ? 'bg-accent' : 'bg-surface-elevated ring-1 ring-border'
+                }`}
+            >
+                <span
+                    className={`inline-block h-4.5 w-4.5 rounded-full bg-white shadow-xs transition-transform ${
+                        checked ? 'translate-x-4.5' : 'translate-x-1'
+                    }`}
+                />
+            </span>
+        </button>
     );
 }
 
-function SliderRow({
+function IomeSliderRow({
     label,
     valueLabel,
     value,
@@ -112,6 +138,7 @@ function SliderRow({
     max,
     step = 1,
     disabled = false,
+    subtle = false,
     onChange,
 }: {
     label: string;
@@ -121,13 +148,20 @@ function SliderRow({
     max: number;
     step?: number;
     disabled?: boolean;
+    subtle?: boolean;
     onChange: (val: number) => void;
 }) {
     return (
-        <div className={`space-y-1.5 ${disabled ? 'opacity-45' : ''}`}>
-            <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-muted">{label}</span>
-                <span className="font-semibold tabular-nums text-fg">{valueLabel}</span>
+        <div
+            className={`space-y-2.5 px-4 py-3.5 ${subtle ? 'bg-surface-elevated/35 pl-7' : ''} ${
+                disabled ? 'opacity-45' : ''
+            }`}
+        >
+            <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium text-fg">{label}</span>
+                <span className="rounded-lg bg-accent-soft px-2 py-0.5 text-xs font-semibold tabular-nums text-accent">
+                    {valueLabel}
+                </span>
             </div>
             <input
                 type="range"
@@ -196,23 +230,16 @@ export function ReaderSettingsSheet({
             : []),
     ];
 
-    const tapZoneOptions: { id: TsumiruTapZoneLayout; label: string }[] = [
-        { id: 'default', label: t`Default` },
-        { id: 'l_shaped', label: t`L-shaped` },
-        { id: 'kindlish', label: t`Kindlish` },
-        { id: 'edge', label: t`Edge` },
-        { id: 'right_and_left', label: t`Right and left` },
-        { id: 'disabled', label: t`Disabled` },
+    const bgSwatches: { id: TsumiruBackgroundColor; label: string; swatch: string }[] = [
+        { id: 'black', label: t`Black`, swatch: 'bg-black ring-border' },
+        { id: 'gray', label: t`Gray`, swatch: 'bg-[#202125] ring-border' },
+        { id: 'white', label: t`White`, swatch: 'bg-white ring-border' },
+        { id: 'automatic', label: t`Auto`, swatch: 'bg-gradient-to-br from-[#202125] to-white ring-accent' },
     ];
 
-    const tapInvertOptions: { id: TsumiruTapInvert; label: string }[] = [
-        { id: 'none', label: t`None` },
-        { id: 'horizontal', label: t`Horizontal` },
-        { id: 'vertical', label: t`Vertical` },
-        { id: 'both', label: t`Both` },
-    ];
-
-    const updateRgbWithAlpha = (patch: Partial<Pick<typeof global, 'colorFilterR' | 'colorFilterG' | 'colorFilterB'>>) => {
+    const updateRgbWithAlpha = (
+        patch: Partial<Pick<typeof global, 'colorFilterR' | 'colorFilterG' | 'colorFilterB'>>,
+    ) => {
         updateGlobal({
             ...patch,
             colorFilterA: global.colorFilterA === 0 ? 255 : global.colorFilterA,
@@ -226,9 +253,9 @@ export function ReaderSettingsSheet({
             title={t`Reader Settings`}
             transparentOverlay={tabIndex === 2}
         >
-            <div className="space-y-4">
-                {/* 3-Tab Switcher */}
-                <div className="grid grid-cols-3 gap-1 rounded-2xl bg-surface-elevated p-1">
+            <div className="space-y-5">
+                {/* Unified iome Segmented Tab Switcher */}
+                <div className="grid grid-cols-3 rounded-2xl bg-surface-elevated p-1">
                     {tabs.map((tab) => {
                         const active = tab.idx === tabIndex;
                         return (
@@ -236,9 +263,9 @@ export function ReaderSettingsSheet({
                                 key={tab.idx}
                                 type="button"
                                 onClick={() => setTabIndex(tab.idx)}
-                                className={`rounded-xl px-2 py-2 text-xs font-semibold transition-colors ${
+                                className={`rounded-xl py-2 text-xs font-semibold transition-all ${
                                     active
-                                        ? 'bg-accent text-white shadow-xs'
+                                        ? 'bg-surface text-fg shadow-xs'
                                         : 'text-muted hover:text-fg'
                                 }`}
                             >
@@ -250,31 +277,46 @@ export function ReaderSettingsSheet({
 
                 {/* Tab 0: Reading Mode */}
                 {tabIndex === 0 && (
-                    <div className="space-y-4">
-                        <SettingSection title={t`For this series`}>
-                            <ChipGroup
+                    <div className="space-y-5">
+                        <IomeSection icon={BookOpen} title={t`For this series`}>
+                            <IomeOptionBlock
                                 label={t`Reading mode`}
                                 value={seriesMode}
                                 options={seriesModeOptions}
+                                gridClass="grid grid-cols-2 gap-2"
                                 onChange={(readingMode) => updateSeries(mangaId, { readingMode })}
                             />
-                            <ChipGroup
+                            <IomeOptionBlock<TsumiruTapZoneLayout>
                                 label={t`Tap zones`}
                                 value={seriesTapLayout}
-                                options={tapZoneOptions}
+                                options={[
+                                    { id: 'default', label: t`Default` },
+                                    { id: 'l_shaped', label: t`L-shaped` },
+                                    { id: 'kindlish', label: t`Kindlish` },
+                                    { id: 'edge', label: t`Edge` },
+                                    { id: 'right_and_left', label: t`Right and left` },
+                                    { id: 'disabled', label: t`Disabled` },
+                                ]}
+                                gridClass="grid grid-cols-3 gap-2"
                                 onChange={(tapZoneLayout) => updateSeries(mangaId, { tapZoneLayout })}
                             />
                             {resolvedTapLayout !== 'disabled' && (
-                                <ChipGroup
+                                <IomeOptionBlock<TsumiruTapInvert>
                                     label={t`Tap invert`}
                                     value={tapInvert}
-                                    options={tapInvertOptions}
+                                    options={[
+                                        { id: 'none', label: t`None` },
+                                        { id: 'horizontal', label: t`Horizontal` },
+                                        { id: 'vertical', label: t`Vertical` },
+                                        { id: 'both', label: t`Both` },
+                                    ]}
+                                    gridClass="grid grid-cols-4 gap-2"
                                     onChange={(nextInvert) =>
                                         updateSeries(mangaId, { tapInvert: nextInvert })
                                     }
                                 />
                             )}
-                            <SliderRow
+                            <IomeSliderRow
                                 label={t`Side padding`}
                                 valueLabel={(sidePadding * 2.5).toFixed(2)}
                                 value={sidePadding}
@@ -283,11 +325,11 @@ export function ReaderSettingsSheet({
                                 step={0.01}
                                 onChange={(val) => updateSeries(mangaId, { sidePadding: val })}
                             />
-                        </SettingSection>
+                        </IomeSection>
 
                         {isPaged ? (
-                            <SettingSection title={t`Pager`}>
-                                <ChipGroup<PagedImageScaleType>
+                            <IomeSection icon={SlidersHorizontal} title={t`Pager`}>
+                                <IomeOptionBlock<PagedImageScaleType>
                                     label={t`Scale type`}
                                     value={global.imageScaleType}
                                     options={[
@@ -298,9 +340,10 @@ export function ReaderSettingsSheet({
                                         { id: 'original', label: t`Original size` },
                                         { id: 'smart_fit', label: t`Smart fit` },
                                     ]}
+                                    gridClass="grid grid-cols-3 gap-2"
                                     onChange={(imageScaleType) => updateGlobal({ imageScaleType })}
                                 />
-                                <ChipGroup<PagedPageLayout>
+                                <IomeOptionBlock<PagedPageLayout>
                                     label={t`Page layout`}
                                     value={global.pageLayout}
                                     options={[
@@ -308,9 +351,10 @@ export function ReaderSettingsSheet({
                                         { id: 'double', label: t`Double pages` },
                                         { id: 'automatic', label: t`Auto` },
                                     ]}
+                                    gridClass="grid grid-cols-3 gap-2"
                                     onChange={(pageLayout) => updateGlobal({ pageLayout })}
                                 />
-                                <ChipGroup<CenterMarginType>
+                                <IomeOptionBlock<CenterMarginType>
                                     label={t`Center margin`}
                                     value={global.centerMarginType}
                                     options={[
@@ -319,126 +363,124 @@ export function ReaderSettingsSheet({
                                         { id: 'wide_page', label: t`Wide page` },
                                         { id: 'double_and_wide', label: t`Double & wide` },
                                     ]}
+                                    gridClass="grid grid-cols-2 gap-2"
                                     onChange={(centerMarginType) => updateGlobal({ centerMarginType })}
                                 />
-                                <SliderRow
+                                <IomeSliderRow
                                     label={t`Auto-advance interval`}
                                     valueLabel={`${global.autoAdvanceIntervalSeconds}s`}
                                     value={global.autoAdvanceIntervalSeconds}
                                     min={1}
                                     max={30}
-                                    step={1}
                                     onChange={(autoAdvanceIntervalSeconds) =>
                                         updateGlobal({ autoAdvanceIntervalSeconds })
                                     }
                                 />
-                                <div className="divide-y divide-border/40">
-                                    <SwitchRow
-                                        label={t`Smaller tap zones`}
-                                        checked={global.smallerTapZones}
-                                        onChange={(smallerTapZones) => updateGlobal({ smallerTapZones })}
-                                    />
-                                    <SwitchRow
-                                        label={t`Crop borders`}
-                                        checked={global.cropBorders}
-                                        onChange={(cropBorders) => updateGlobal({ cropBorders })}
-                                    />
-                                    <SwitchRow
-                                        label={t`Split wide pages`}
-                                        checked={global.dualPageSplitPaged}
-                                        onChange={(dualPageSplitPaged) =>
-                                            updateGlobal({ dualPageSplitPaged })
+                                <IomeToggleRow
+                                    label={t`Smaller tap zones`}
+                                    checked={global.smallerTapZones}
+                                    onChange={(smallerTapZones) => updateGlobal({ smallerTapZones })}
+                                />
+                                <IomeToggleRow
+                                    label={t`Crop borders`}
+                                    checked={global.cropBorders}
+                                    onChange={(cropBorders) => updateGlobal({ cropBorders })}
+                                />
+                                <IomeToggleRow
+                                    label={t`Split wide pages`}
+                                    checked={global.dualPageSplitPaged}
+                                    onChange={(dualPageSplitPaged) =>
+                                        updateGlobal({ dualPageSplitPaged })
+                                    }
+                                />
+                                {global.dualPageSplitPaged && (
+                                    <IomeToggleRow
+                                        subtle
+                                        label={t`Invert split order`}
+                                        checked={global.dualPageInvertPaged}
+                                        onChange={(dualPageInvertPaged) =>
+                                            updateGlobal({ dualPageInvertPaged })
                                         }
                                     />
-                                    {global.dualPageSplitPaged && (
-                                        <SwitchRow
-                                            indented
-                                            label={t`Invert split order`}
-                                            checked={global.dualPageInvertPaged}
-                                            onChange={(dualPageInvertPaged) =>
-                                                updateGlobal({ dualPageInvertPaged })
-                                            }
-                                        />
-                                    )}
-                                    <SwitchRow
-                                        label={t`Rotate wide pages`}
-                                        checked={global.rotateWidePages}
-                                        onChange={(rotateWidePages) => updateGlobal({ rotateWidePages })}
-                                    />
-                                    {global.rotateWidePages && (
-                                        <SwitchRow
-                                            indented
-                                            label={t`Invert rotation`}
-                                            checked={global.rotateWideInvert}
-                                            onChange={(rotateWideInvert) =>
-                                                updateGlobal({ rotateWideInvert })
-                                            }
-                                        />
-                                    )}
-                                    <SwitchRow
-                                        label={t`Animate page transitions`}
-                                        checked={global.animatePageTransitions}
-                                        onChange={(animatePageTransitions) =>
-                                            updateGlobal({ animatePageTransitions })
+                                )}
+                                <IomeToggleRow
+                                    label={t`Rotate wide pages`}
+                                    checked={global.rotateWidePages}
+                                    onChange={(rotateWidePages) => updateGlobal({ rotateWidePages })}
+                                />
+                                {global.rotateWidePages && (
+                                    <IomeToggleRow
+                                        subtle
+                                        label={t`Invert rotation`}
+                                        checked={global.rotateWideInvert}
+                                        onChange={(rotateWideInvert) =>
+                                            updateGlobal({ rotateWideInvert })
                                         }
                                     />
-                                    <SwitchRow
-                                        label={t`Invert double pages`}
-                                        checked={global.invertDoublePages}
-                                        onChange={(invertDoublePages) =>
-                                            updateGlobal({ invertDoublePages })
-                                        }
-                                    />
-                                    <SwitchRow
-                                        label={t`Offset double pages`}
-                                        checked={offsetDoublePages}
-                                        onChange={(val) =>
-                                            updateSeries(mangaId, { offsetDoublePages: val })
-                                        }
-                                    />
-                                    <SwitchRow
-                                        label={t`True dual-page spread`}
-                                        checked={global.trueDualPageSpread}
-                                        onChange={(trueDualPageSpread) =>
-                                            updateGlobal({ trueDualPageSpread })
-                                        }
-                                    />
-                                    <SwitchRow
-                                        label={t`Double-tap to zoom`}
-                                        checked={global.pagedDoubleTapToZoom}
-                                        onChange={(pagedDoubleTapToZoom) =>
-                                            updateGlobal({ pagedDoubleTapToZoom })
-                                        }
-                                    />
-                                    <SwitchRow
-                                        label={t`Pinch to zoom`}
-                                        checked={global.pagedPinchToZoom}
-                                        onChange={(pagedPinchToZoom) =>
-                                            updateGlobal({ pagedPinchToZoom })
-                                        }
-                                    />
-                                    <SwitchRow
-                                        label={t`Disable zoom in`}
-                                        checked={global.disableZoomIn}
-                                        onChange={(disableZoomIn) => updateGlobal({ disableZoomIn })}
-                                    />
-                                    <SwitchRow
-                                        label={t`Disable zoom out`}
-                                        checked={global.pagedDisableZoomOut}
-                                        onChange={(pagedDisableZoomOut) =>
-                                            updateGlobal({ pagedDisableZoomOut })
-                                        }
-                                    />
-                                    <SwitchRow
-                                        label={t`Navigate to pan`}
-                                        checked={global.navigateToPan}
-                                        onChange={(navigateToPan) => updateGlobal({ navigateToPan })}
-                                    />
-                                </div>
-                            </SettingSection>
+                                )}
+                                <IomeToggleRow
+                                    label={t`Animate page transitions`}
+                                    checked={global.animatePageTransitions}
+                                    onChange={(animatePageTransitions) =>
+                                        updateGlobal({ animatePageTransitions })
+                                    }
+                                />
+                                <IomeToggleRow
+                                    label={t`Invert double pages`}
+                                    checked={global.invertDoublePages}
+                                    onChange={(invertDoublePages) =>
+                                        updateGlobal({ invertDoublePages })
+                                    }
+                                />
+                                <IomeToggleRow
+                                    label={t`Offset double pages`}
+                                    checked={offsetDoublePages}
+                                    onChange={(val) =>
+                                        updateSeries(mangaId, { offsetDoublePages: val })
+                                    }
+                                />
+                                <IomeToggleRow
+                                    label={t`True dual-page spread`}
+                                    checked={global.trueDualPageSpread}
+                                    onChange={(trueDualPageSpread) =>
+                                        updateGlobal({ trueDualPageSpread })
+                                    }
+                                />
+                                <IomeToggleRow
+                                    label={t`Double-tap to zoom`}
+                                    checked={global.pagedDoubleTapToZoom}
+                                    onChange={(pagedDoubleTapToZoom) =>
+                                        updateGlobal({ pagedDoubleTapToZoom })
+                                    }
+                                />
+                                <IomeToggleRow
+                                    label={t`Pinch to zoom`}
+                                    checked={global.pagedPinchToZoom}
+                                    onChange={(pagedPinchToZoom) =>
+                                        updateGlobal({ pagedPinchToZoom })
+                                    }
+                                />
+                                <IomeToggleRow
+                                    label={t`Disable zoom in`}
+                                    checked={global.disableZoomIn}
+                                    onChange={(disableZoomIn) => updateGlobal({ disableZoomIn })}
+                                />
+                                <IomeToggleRow
+                                    label={t`Disable zoom out`}
+                                    checked={global.pagedDisableZoomOut}
+                                    onChange={(pagedDisableZoomOut) =>
+                                        updateGlobal({ pagedDisableZoomOut })
+                                    }
+                                />
+                                <IomeToggleRow
+                                    label={t`Navigate to pan`}
+                                    checked={global.navigateToPan}
+                                    onChange={(navigateToPan) => updateGlobal({ navigateToPan })}
+                                />
+                            </IomeSection>
                         ) : (
-                            <SettingSection title={t`Webtoon`}>
-                                <ChipGroup<WebtoonScaleType>
+                            <IomeSection icon={SlidersHorizontal} title={t`Webtoon`}>
+                                <IomeOptionBlock<WebtoonScaleType>
                                     label={t`Scale type`}
                                     value={global.webtoonScaleType}
                                     options={[
@@ -449,89 +491,89 @@ export function ReaderSettingsSheet({
                                         { id: 'ratio_20_9', label: t`Ratio 20:9` },
                                         { id: 'original', label: t`Original size` },
                                     ]}
+                                    gridClass="grid grid-cols-3 gap-2"
                                     onChange={(webtoonScaleType) => updateGlobal({ webtoonScaleType })}
                                 />
-
-                                <div className="space-y-2">
+                                <div
+                                    className={`space-y-2.5 px-4 py-3.5 ${
+                                        global.webtoonScaleType === 'original' ? 'opacity-45' : ''
+                                    }`}
+                                >
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className="text-xs font-medium text-muted">
+                                        <span className="text-sm font-medium text-fg">
                                             {t`Max width limit`}
                                         </span>
-                                        <div className="inline-flex rounded-xl bg-surface p-0.5 ring-1 ring-border/70">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    updateGlobal({ longStripWidthLimitUsePixels: false })
-                                                }
-                                                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
-                                                    !global.longStripWidthLimitUsePixels
-                                                        ? 'bg-accent text-white'
-                                                        : 'text-muted'
-                                                }`}
-                                            >
-                                                %
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    updateGlobal({ longStripWidthLimitUsePixels: true })
-                                                }
-                                                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
-                                                    global.longStripWidthLimitUsePixels
-                                                        ? 'bg-accent text-white'
-                                                        : 'text-muted'
-                                                }`}
-                                            >
-                                                px
-                                            </button>
+                                        <div className="flex items-center gap-2">
+                                            <span className="rounded-lg bg-accent-soft px-2 py-0.5 text-xs font-semibold tabular-nums text-accent">
+                                                {global.longStripWidthLimitUsePixels
+                                                    ? `${global.longStripWidthLimitPx}px`
+                                                    : global.longStripWidthLimitPercent >= 100
+                                                      ? t`Full width`
+                                                      : `${global.longStripWidthLimitPercent}%`}
+                                            </span>
+                                            <div className="inline-flex rounded-xl bg-surface-elevated p-0.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        updateGlobal({ longStripWidthLimitUsePixels: false })
+                                                    }
+                                                    className={`rounded-lg px-2 py-1 text-[11px] font-semibold ${
+                                                        !global.longStripWidthLimitUsePixels
+                                                            ? 'bg-surface text-fg shadow-xs'
+                                                            : 'text-muted'
+                                                    }`}
+                                                >
+                                                    %
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        updateGlobal({ longStripWidthLimitUsePixels: true })
+                                                    }
+                                                    className={`rounded-lg px-2 py-1 text-[11px] font-semibold ${
+                                                        global.longStripWidthLimitUsePixels
+                                                            ? 'bg-surface text-fg shadow-xs'
+                                                            : 'text-muted'
+                                                    }`}
+                                                >
+                                                    px
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
-                                    {global.longStripWidthLimitUsePixels ? (
-                                        <SliderRow
-                                            label=""
-                                            valueLabel={`${global.longStripWidthLimitPx}px`}
-                                            value={global.longStripWidthLimitPx}
-                                            min={200}
-                                            max={2000}
-                                            step={50}
-                                            disabled={global.webtoonScaleType === 'original'}
-                                            onChange={(longStripWidthLimitPx) =>
-                                                updateGlobal({ longStripWidthLimitPx })
+                                    <input
+                                        type="range"
+                                        min={global.longStripWidthLimitUsePixels ? 200 : 10}
+                                        max={global.longStripWidthLimitUsePixels ? 2000 : 100}
+                                        step={global.longStripWidthLimitUsePixels ? 50 : 1}
+                                        disabled={global.webtoonScaleType === 'original'}
+                                        value={
+                                            global.longStripWidthLimitUsePixels
+                                                ? global.longStripWidthLimitPx
+                                                : global.longStripWidthLimitPercent
+                                        }
+                                        onChange={(e) => {
+                                            const v = Number(e.target.value);
+                                            if (global.longStripWidthLimitUsePixels) {
+                                                updateGlobal({ longStripWidthLimitPx: v });
+                                            } else {
+                                                updateGlobal({ longStripWidthLimitPercent: v });
                                             }
-                                        />
-                                    ) : (
-                                        <SliderRow
-                                            label=""
-                                            valueLabel={
-                                                global.longStripWidthLimitPercent >= 100
-                                                    ? t`Full width`
-                                                    : `${global.longStripWidthLimitPercent}%`
-                                            }
-                                            value={global.longStripWidthLimitPercent}
-                                            min={10}
-                                            max={100}
-                                            step={1}
-                                            disabled={global.webtoonScaleType === 'original'}
-                                            onChange={(longStripWidthLimitPercent) =>
-                                                updateGlobal({ longStripWidthLimitPercent })
-                                            }
-                                        />
-                                    )}
+                                        }}
+                                        className="h-1.5 w-full cursor-pointer accent-accent"
+                                    />
                                 </div>
-
-                                <SliderRow
+                                <IomeSliderRow
                                     label={t`Auto-scroll interval`}
                                     valueLabel={`${global.autoScrollIntervalSeconds}s`}
                                     value={global.autoScrollIntervalSeconds}
                                     min={1}
                                     max={30}
-                                    step={1}
                                     onChange={(autoScrollIntervalSeconds) =>
                                         updateGlobal({ autoScrollIntervalSeconds })
                                     }
                                 />
-
-                                <ChipGroup<ReaderScrollFraction>
+                                <IomeOptionBlock<ReaderScrollFraction>
                                     label={t`Scroll amount`}
                                     value={global.readerScrollAmount}
                                     options={[
@@ -540,243 +582,259 @@ export function ReaderSettingsSheet({
                                         { id: 0.75, label: t`Medium` },
                                         { id: 0.95, label: t`Large` },
                                     ]}
-                                    onChange={(readerScrollAmount) => updateGlobal({ readerScrollAmount })}
+                                    gridClass="grid grid-cols-4 gap-2"
+                                    onChange={(readerScrollAmount) =>
+                                        updateGlobal({ readerScrollAmount })
+                                    }
                                 />
-
-                                <div className="divide-y divide-border/40">
-                                    <SwitchRow
-                                        label={t`Smaller tap zones`}
-                                        checked={global.smallerTapZones}
-                                        onChange={(smallerTapZones) => updateGlobal({ smallerTapZones })}
-                                    />
-                                    <SwitchRow
-                                        label={t`Crop borders`}
-                                        checked={global.cropBordersWebtoon}
-                                        onChange={(cropBordersWebtoon) =>
-                                            updateGlobal({ cropBordersWebtoon })
-                                        }
-                                    />
-                                    <SwitchRow
-                                        label={t`Smooth auto-scroll`}
-                                        checked={global.smoothAutoScroll}
-                                        onChange={(smoothAutoScroll) =>
-                                            updateGlobal({ smoothAutoScroll })
-                                        }
-                                    />
-                                    <SwitchRow
-                                        label={t`Animate page transitions`}
-                                        checked={global.animatePageTransitions}
-                                        onChange={(animatePageTransitions) =>
-                                            updateGlobal({ animatePageTransitions })
-                                        }
-                                    />
-                                    <SwitchRow
-                                        label={t`Double-tap to zoom`}
-                                        checked={global.longStripDoubleTapToZoom}
-                                        onChange={(longStripDoubleTapToZoom) =>
-                                            updateGlobal({ longStripDoubleTapToZoom })
-                                        }
-                                    />
-                                    <SwitchRow
-                                        label={t`Pinch to zoom`}
-                                        checked={global.longStripPinchToZoom}
-                                        onChange={(longStripPinchToZoom) =>
-                                            updateGlobal({ longStripPinchToZoom })
-                                        }
-                                    />
-                                    <SwitchRow
-                                        label={t`Disable zoom out`}
-                                        checked={global.longStripDisableZoomOut}
-                                        onChange={(longStripDisableZoomOut) =>
-                                            updateGlobal({ longStripDisableZoomOut })
-                                        }
-                                    />
-                                </div>
-                            </SettingSection>
+                                <IomeToggleRow
+                                    label={t`Smaller tap zones`}
+                                    checked={global.smallerTapZones}
+                                    onChange={(smallerTapZones) => updateGlobal({ smallerTapZones })}
+                                />
+                                <IomeToggleRow
+                                    label={t`Crop borders`}
+                                    checked={global.cropBordersWebtoon}
+                                    onChange={(cropBordersWebtoon) =>
+                                        updateGlobal({ cropBordersWebtoon })
+                                    }
+                                />
+                                <IomeToggleRow
+                                    label={t`Smooth auto-scroll`}
+                                    checked={global.smoothAutoScroll}
+                                    onChange={(smoothAutoScroll) =>
+                                        updateGlobal({ smoothAutoScroll })
+                                    }
+                                />
+                                <IomeToggleRow
+                                    label={t`Animate page transitions`}
+                                    checked={global.animatePageTransitions}
+                                    onChange={(animatePageTransitions) =>
+                                        updateGlobal({ animatePageTransitions })
+                                    }
+                                />
+                                <IomeToggleRow
+                                    label={t`Double-tap to zoom`}
+                                    checked={global.longStripDoubleTapToZoom}
+                                    onChange={(longStripDoubleTapToZoom) =>
+                                        updateGlobal({ longStripDoubleTapToZoom })
+                                    }
+                                />
+                                <IomeToggleRow
+                                    label={t`Pinch to zoom`}
+                                    checked={global.longStripPinchToZoom}
+                                    onChange={(longStripPinchToZoom) =>
+                                        updateGlobal({ longStripPinchToZoom })
+                                    }
+                                />
+                                <IomeToggleRow
+                                    label={t`Disable zoom out`}
+                                    checked={global.longStripDisableZoomOut}
+                                    onChange={(longStripDisableZoomOut) =>
+                                        updateGlobal({ longStripDisableZoomOut })
+                                    }
+                                />
+                            </IomeSection>
                         )}
                     </div>
                 )}
 
                 {/* Tab 1: General */}
                 {tabIndex === 1 && (
-                    <div className="space-y-4">
-                        <SettingSection title={t`Display`}>
-                            <ChipGroup<TsumiruBackgroundColor>
-                                label={t`Page background`}
-                                value={global.backgroundColor}
-                                options={[
-                                    { id: 'black', label: t`Black` },
-                                    { id: 'gray', label: t`Gray` },
-                                    { id: 'white', label: t`White` },
-                                    { id: 'automatic', label: t`Auto` },
-                                ]}
-                                onChange={(backgroundColor) => updateGlobal({ backgroundColor })}
-                            />
-                            <div className="divide-y divide-border/40">
-                                <SwitchRow
-                                    label={t`Show page number`}
-                                    checked={global.showPageNumber}
-                                    onChange={(showPageNumber) => updateGlobal({ showPageNumber })}
-                                />
-                                <SwitchRow
-                                    label={t`Force horizontal seekbar`}
-                                    checked={global.forceHorizontalSeekbar}
-                                    onChange={(forceHorizontalSeekbar) =>
-                                        updateGlobal({ forceHorizontalSeekbar })
-                                    }
-                                />
-                                {!global.forceHorizontalSeekbar && (
-                                    <>
-                                        <SwitchRow
-                                            indented
-                                            label={t`Landscape vertical seekbar`}
-                                            checked={global.landscapeVerticalSeekbar}
-                                            onChange={(landscapeVerticalSeekbar) =>
-                                                updateGlobal({ landscapeVerticalSeekbar })
-                                            }
-                                        />
-                                        <SwitchRow
-                                            indented
-                                            label={t`Left-handed seekbar`}
-                                            checked={global.leftHandedVerticalSeekbar}
-                                            onChange={(leftHandedVerticalSeekbar) =>
-                                                updateGlobal({ leftHandedVerticalSeekbar })
-                                            }
-                                        />
-                                    </>
-                                )}
-                                <SwitchRow
-                                    label={t`Ignore safe area`}
-                                    checked={global.ignoreSafeArea}
-                                    onChange={(ignoreSafeArea) => updateGlobal({ ignoreSafeArea })}
-                                />
+                    <div className="space-y-5">
+                        <section className="space-y-2.5">
+                            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted uppercase">
+                                <Palette className="h-3.5 w-3.5 text-accent" />
+                                <span>{t`Page background`}</span>
                             </div>
-                        </SettingSection>
+                            <div className="grid grid-cols-4 gap-2.5">
+                                {bgSwatches.map((item) => {
+                                    const active = global.backgroundColor === item.id;
+                                    return (
+                                        <button
+                                            key={item.id}
+                                            type="button"
+                                            onClick={() => updateGlobal({ backgroundColor: item.id })}
+                                            className={`flex flex-col items-center gap-2 rounded-2xl border p-3 text-xs font-semibold transition-all ${
+                                                active
+                                                    ? 'border-accent bg-accent-soft text-accent'
+                                                    : 'border-border bg-surface text-muted hover:text-fg'
+                                            }`}
+                                        >
+                                            <span className={`h-7 w-7 rounded-full ring-2 ${item.swatch}`} />
+                                            <span>{item.label}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </section>
 
-                        <SettingSection title={t`Behaviour`}>
-                            <div className="divide-y divide-border/40">
-                                <SwitchRow
-                                    label={t`Keep screen on`}
-                                    checked={global.keepScreenOn}
-                                    onChange={(keepScreenOn) => updateGlobal({ keepScreenOn })}
-                                />
-                                <SwitchRow
-                                    label={t`Show actions on long tap`}
-                                    checked={global.readWithLongTap}
-                                    onChange={(readWithLongTap) => updateGlobal({ readWithLongTap })}
-                                />
-                                <SwitchRow
-                                    label={t`Always show chapter transition`}
-                                    checked={global.alwaysShowChapterTransition}
-                                    onChange={(alwaysShowChapterTransition) =>
-                                        updateGlobal({ alwaysShowChapterTransition })
-                                    }
-                                />
-                                <SwitchRow
-                                    label={t`Show menu on open`}
-                                    checked={global.initialOverlay}
-                                    onChange={(initialOverlay) => updateGlobal({ initialOverlay })}
-                                />
-                                <SwitchRow
-                                    label={t`Swipe to change chapter`}
-                                    checked={global.swipeChapterToggle}
-                                    onChange={(swipeChapterToggle) =>
-                                        updateGlobal({ swipeChapterToggle })
-                                    }
-                                />
-                                <SwitchRow
-                                    label={t`Auto webtoon mode`}
-                                    checked={global.autoWebtoonMode}
-                                    onChange={(autoWebtoonMode) => updateGlobal({ autoWebtoonMode })}
-                                />
-                                <SwitchRow
-                                    label={t`Always show tap zone hints`}
-                                    checked={global.showTapZonesOverlay}
-                                    onChange={(showTapZonesOverlay) =>
-                                        updateGlobal({ showTapZonesOverlay })
-                                    }
-                                />
-                                <SwitchRow
-                                    label={t`Flash on page change`}
-                                    checked={global.flashOnPageChange}
-                                    onChange={(flashOnPageChange) =>
-                                        updateGlobal({ flashOnPageChange })
-                                    }
-                                />
-                            </div>
+                        <IomeSection icon={Sparkles} title={t`Display`}>
+                            <IomeToggleRow
+                                label={t`Show page number`}
+                                checked={global.showPageNumber}
+                                onChange={(showPageNumber) => updateGlobal({ showPageNumber })}
+                            />
+                            <IomeToggleRow
+                                label={t`Force horizontal seekbar`}
+                                checked={global.forceHorizontalSeekbar}
+                                onChange={(forceHorizontalSeekbar) =>
+                                    updateGlobal({ forceHorizontalSeekbar })
+                                }
+                            />
+                            {!global.forceHorizontalSeekbar && (
+                                <>
+                                    <IomeToggleRow
+                                        subtle
+                                        label={t`Landscape vertical seekbar`}
+                                        checked={global.landscapeVerticalSeekbar}
+                                        onChange={(landscapeVerticalSeekbar) =>
+                                            updateGlobal({ landscapeVerticalSeekbar })
+                                        }
+                                    />
+                                    <IomeToggleRow
+                                        subtle
+                                        label={t`Left-handed seekbar`}
+                                        checked={global.leftHandedVerticalSeekbar}
+                                        onChange={(leftHandedVerticalSeekbar) =>
+                                            updateGlobal({ leftHandedVerticalSeekbar })
+                                        }
+                                    />
+                                </>
+                            )}
+                            <IomeToggleRow
+                                label={t`Ignore safe area`}
+                                checked={global.ignoreSafeArea}
+                                onChange={(ignoreSafeArea) => updateGlobal({ ignoreSafeArea })}
+                            />
+                        </IomeSection>
+
+                        <IomeSection icon={Zap} title={t`Behaviour`}>
+                            <IomeToggleRow
+                                label={t`Keep screen on`}
+                                checked={global.keepScreenOn}
+                                onChange={(keepScreenOn) => updateGlobal({ keepScreenOn })}
+                            />
+                            <IomeToggleRow
+                                label={t`Show actions on long tap`}
+                                checked={global.readWithLongTap}
+                                onChange={(readWithLongTap) => updateGlobal({ readWithLongTap })}
+                            />
+                            <IomeToggleRow
+                                label={t`Always show chapter transition`}
+                                checked={global.alwaysShowChapterTransition}
+                                onChange={(alwaysShowChapterTransition) =>
+                                    updateGlobal({ alwaysShowChapterTransition })
+                                }
+                            />
+                            <IomeToggleRow
+                                label={t`Show menu on open`}
+                                checked={global.initialOverlay}
+                                onChange={(initialOverlay) => updateGlobal({ initialOverlay })}
+                            />
+                            <IomeToggleRow
+                                label={t`Swipe to change chapter`}
+                                checked={global.swipeChapterToggle}
+                                onChange={(swipeChapterToggle) =>
+                                    updateGlobal({ swipeChapterToggle })
+                                }
+                            />
+                            <IomeToggleRow
+                                label={t`Auto webtoon mode`}
+                                checked={global.autoWebtoonMode}
+                                onChange={(autoWebtoonMode) => updateGlobal({ autoWebtoonMode })}
+                            />
+                            <IomeToggleRow
+                                label={t`Always show tap zone hints`}
+                                checked={global.showTapZonesOverlay}
+                                onChange={(showTapZonesOverlay) =>
+                                    updateGlobal({ showTapZonesOverlay })
+                                }
+                            />
+                            <IomeToggleRow
+                                label={t`Flash on page change`}
+                                checked={global.flashOnPageChange}
+                                onChange={(flashOnPageChange) =>
+                                    updateGlobal({ flashOnPageChange })
+                                }
+                            />
                             {global.flashOnPageChange && (
-                                <div className="space-y-3 border-l-2 border-accent/40 pl-3">
-                                    <SliderRow
+                                <>
+                                    <IomeSliderRow
+                                        subtle
                                         label={t`Flash duration`}
                                         valueLabel={`${global.flashDuration * 100}ms`}
                                         value={global.flashDuration}
                                         min={1}
                                         max={15}
-                                        step={1}
-                                        onChange={(flashDuration) => updateGlobal({ flashDuration })}
+                                        onChange={(flashDuration) =>
+                                            updateGlobal({ flashDuration })
+                                        }
                                     />
-                                    <SliderRow
+                                    <IomeSliderRow
+                                        subtle
                                         label={t`Flash interval`}
                                         valueLabel={`${global.flashPageInterval}`}
                                         value={global.flashPageInterval}
                                         min={1}
                                         max={10}
-                                        step={1}
                                         onChange={(flashPageInterval) =>
                                             updateGlobal({ flashPageInterval })
                                         }
                                     />
-                                    <ChipGroup<FlashColorMode>
-                                        label={t`Flash color`}
-                                        value={global.flashColor}
-                                        options={[
-                                            { id: 'black', label: t`Black` },
-                                            { id: 'white', label: t`White` },
-                                            { id: 'white_black', label: t`White then black` },
-                                        ]}
-                                        onChange={(flashColor) => updateGlobal({ flashColor })}
-                                    />
-                                </div>
+                                    <div className="bg-surface-elevated/35 pl-3">
+                                        <IomeOptionBlock<FlashColorMode>
+                                            label={t`Flash color`}
+                                            value={global.flashColor}
+                                            options={[
+                                                { id: 'black', label: t`Black` },
+                                                { id: 'white', label: t`White` },
+                                                { id: 'white_black', label: t`White then black` },
+                                            ]}
+                                            gridClass="grid grid-cols-3 gap-2"
+                                            onChange={(flashColor) => updateGlobal({ flashColor })}
+                                        />
+                                    </div>
+                                </>
                             )}
-                        </SettingSection>
+                        </IomeSection>
                     </div>
                 )}
 
                 {/* Tab 2: Custom Filter (Live Preview!) */}
                 {tabIndex === 2 && (
-                    <div className="space-y-4">
-                        <SettingSection title={t`Custom filter`}>
-                            <SwitchRow
+                    <div className="space-y-5">
+                        <IomeSection icon={Eye} title={t`Custom filter`}>
+                            <IomeToggleRow
                                 label={t`Custom brightness`}
                                 checked={global.customBrightness}
                                 onChange={(customBrightness) => updateGlobal({ customBrightness })}
                             />
                             {global.customBrightness && (
-                                <SliderRow
+                                <IomeSliderRow
+                                    subtle
                                     label={t`Custom brightness`}
                                     valueLabel={`${global.customBrightnessValue > 0 ? '+' : ''}${global.customBrightnessValue}`}
                                     value={global.customBrightnessValue}
                                     min={-75}
                                     max={100}
-                                    step={1}
                                     onChange={(customBrightnessValue) =>
                                         updateGlobal({ customBrightnessValue })
                                     }
                                 />
                             )}
 
-                            <div className="border-t border-border/40 pt-2">
-                                <SwitchRow
-                                    label={t`Custom color filter`}
-                                    checked={global.customColorFilter}
-                                    onChange={(customColorFilter) =>
-                                        updateGlobal({ customColorFilter })
-                                    }
-                                />
-                            </div>
+                            <IomeToggleRow
+                                label={t`Custom color filter`}
+                                checked={global.customColorFilter}
+                                onChange={(customColorFilter) =>
+                                    updateGlobal({ customColorFilter })
+                                }
+                            />
                             {global.customColorFilter && (
-                                <div className="space-y-3 border-l-2 border-accent/40 pl-3">
-                                    <SliderRow
+                                <>
+                                    <IomeSliderRow
+                                        subtle
                                         label={t`Red`}
                                         valueLabel={`${global.colorFilterR}`}
                                         value={global.colorFilterR}
@@ -786,7 +844,8 @@ export function ReaderSettingsSheet({
                                             updateRgbWithAlpha({ colorFilterR })
                                         }
                                     />
-                                    <SliderRow
+                                    <IomeSliderRow
+                                        subtle
                                         label={t`Green`}
                                         valueLabel={`${global.colorFilterG}`}
                                         value={global.colorFilterG}
@@ -796,7 +855,8 @@ export function ReaderSettingsSheet({
                                             updateRgbWithAlpha({ colorFilterG })
                                         }
                                     />
-                                    <SliderRow
+                                    <IomeSliderRow
+                                        subtle
                                         label={t`Blue`}
                                         valueLabel={`${global.colorFilterB}`}
                                         value={global.colorFilterB}
@@ -806,7 +866,8 @@ export function ReaderSettingsSheet({
                                             updateRgbWithAlpha({ colorFilterB })
                                         }
                                     />
-                                    <SliderRow
+                                    <IomeSliderRow
+                                        subtle
                                         label={t`Alpha`}
                                         valueLabel={`${global.colorFilterA}`}
                                         value={global.colorFilterA}
@@ -814,37 +875,38 @@ export function ReaderSettingsSheet({
                                         max={255}
                                         onChange={(colorFilterA) => updateGlobal({ colorFilterA })}
                                     />
-                                    <ChipGroup<FilterBlendMode>
-                                        label={t`Blend mode`}
-                                        value={global.colorFilterBlendMode}
-                                        options={[
-                                            { id: 'default', label: t`Default` },
-                                            { id: 'multiply', label: t`Multiply` },
-                                            { id: 'screen', label: t`Screen` },
-                                            { id: 'overlay', label: t`Overlay` },
-                                            { id: 'lighten', label: t`Lighten` },
-                                            { id: 'darken', label: t`Darken` },
-                                        ]}
-                                        onChange={(colorFilterBlendMode) =>
-                                            updateGlobal({ colorFilterBlendMode })
-                                        }
-                                    />
-                                </div>
+                                    <div className="bg-surface-elevated/35 pl-3">
+                                        <IomeOptionBlock<FilterBlendMode>
+                                            label={t`Blend mode`}
+                                            value={global.colorFilterBlendMode}
+                                            options={[
+                                                { id: 'default', label: t`Default` },
+                                                { id: 'multiply', label: t`Multiply` },
+                                                { id: 'screen', label: t`Screen` },
+                                                { id: 'overlay', label: t`Overlay` },
+                                                { id: 'lighten', label: t`Lighten` },
+                                                { id: 'darken', label: t`Darken` },
+                                            ]}
+                                            gridClass="grid grid-cols-3 gap-2"
+                                            onChange={(colorFilterBlendMode) =>
+                                                updateGlobal({ colorFilterBlendMode })
+                                            }
+                                        />
+                                    </div>
+                                </>
                             )}
 
-                            <div className="divide-y divide-border/40 border-t border-border/40 pt-1">
-                                <SwitchRow
-                                    label={t`Grayscale`}
-                                    checked={global.grayscale}
-                                    onChange={(grayscale) => updateGlobal({ grayscale })}
-                                />
-                                <SwitchRow
-                                    label={t`Inverted colors`}
-                                    checked={global.invertedColors}
-                                    onChange={(invertedColors) => updateGlobal({ invertedColors })}
-                                />
-                            </div>
-                        </SettingSection>
+                            <IomeToggleRow
+                                label={t`Grayscale`}
+                                checked={global.grayscale}
+                                onChange={(grayscale) => updateGlobal({ grayscale })}
+                            />
+                            <IomeToggleRow
+                                label={t`Inverted colors`}
+                                checked={global.invertedColors}
+                                onChange={(invertedColors) => updateGlobal({ invertedColors })}
+                            />
+                        </IomeSection>
                     </div>
                 )}
             </div>

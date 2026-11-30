@@ -419,7 +419,7 @@ export function ContinuousViewport({
             }}
             className={
                 isHorizontal
-                    ? `flex h-dvh w-full overflow-x-auto overflow-y-hidden ${
+                    ? `flex h-full w-full overflow-x-auto overflow-y-hidden ${
                           isRtl ? 'flex-row-reverse' : 'flex-row'
                       }`
                     : 'w-full overflow-x-hidden'

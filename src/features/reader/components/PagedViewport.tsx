@@ -575,7 +575,7 @@ export function PagedViewport({
             onContextMenu={(e) => {
                 if (global.readWithLongTap) e.preventDefault();
             }}
-            className="relative flex h-dvh w-full touch-none items-center justify-center overflow-hidden select-none"
+            className="relative flex h-full w-full touch-none items-center justify-center overflow-hidden select-none"
             style={padStyle}
         >
             {currentSlot && (
