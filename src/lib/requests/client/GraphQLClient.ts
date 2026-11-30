@@ -351,6 +351,10 @@ export class GraphQLClient extends BaseClient<ApolloClient, ApolloClient.Options
                 return undefined;
             }
 
+            if (['USER_LOGIN', 'REFRESH_ACCESS_TOKEN'].includes(operation.operationName ?? '')) {
+                return undefined;
+            }
+
             if (!this.isAuthError(error.errors)) {
                 return undefined;
             }
@@ -360,7 +364,8 @@ export class GraphQLClient extends BaseClient<ApolloClient, ApolloClient.Options
     }
 
     private createAuthLink() {
-        return new SetContextLink(({ headers }) => {
+        return new SetContextLink(({ headers }, operation) => {
+            const isAuthOperation = ['USER_LOGIN', 'REFRESH_ACCESS_TOKEN'].includes(operation.operationName ?? '');
             const isAuthRequired = AuthManager.isAuthRequired();
             const accessToken = AuthManager.getAccessToken();
 
@@ -368,7 +373,9 @@ export class GraphQLClient extends BaseClient<ApolloClient, ApolloClient.Options
                 credentials: 'same-origin',
                 headers: {
                     ...headers,
-                    ...(isAuthRequired && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+                    ...(!isAuthOperation && isAuthRequired && accessToken
+                        ? { Authorization: `Bearer ${accessToken}` }
+                        : {}),
                 },
             };
         });

@@ -48,17 +48,22 @@ export class AppInitializer {
 
         startPromise = (async () => {
             try {
-                // Step 1: check connectivity & auth status
-                await requestManager.getAbout().response;
-                if (!AuthManager.isAuthInitialized()) {
-                    AuthManager.setAuthRequired(false);
-                    AuthManager.setAuthInitialized(true);
-                    requestManager.processQueues();
+                const hasAccessToken = !!AuthManager.getAccessToken();
+
+                // Step 1: check connectivity & auth status when not yet authenticated
+                if (!AuthManager.isAuthInitialized() || (!hasAccessToken && AuthManager.isAuthRequired() !== false)) {
+                    await requestManager.getAbout().response;
+                    if (!AuthManager.isAuthInitialized()) {
+                        AuthManager.setAuthRequired(false);
+                        AuthManager.setAuthInitialized(true);
+                        requestManager.processQueues();
+                    }
                 }
 
                 // Step 2: preload essential server state
                 if (!AuthManager.isAuthRequired() || AuthManager.getAccessToken()) {
                     await Promise.allSettled([
+                        ...(hasAccessToken ? [requestManager.getAbout().response] : []),
                         requestManager.getGlobalMeta().response,
                         requestManager.getServerSettings().response,
                         requestManager.getDownloadStatus().response,

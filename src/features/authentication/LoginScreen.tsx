@@ -19,6 +19,8 @@ export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
     const [loginMutation, { loading }] = requestManager.useLoginUser();
 
     const { isAuthRequired } = AuthManager.useSession();
+    const isAuthenticated = AuthManager.useIsAuthenticated();
+    const showConnectionError = !!connectionError && (!isAuthRequired || isAuthenticated);
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -28,13 +30,15 @@ export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
                 variables: { username, password },
             });
             const payload = res.data?.login;
-            if (payload?.accessToken && payload?.refreshToken) {
-                AuthManager.setTokens(payload.accessToken, payload.refreshToken);
-                AuthManager.setAuthInitialized(true);
-                requestManager.processQueues();
-                AppInitializer.reset();
-                await AppInitializer.start();
+            if (!payload?.accessToken || !payload?.refreshToken) {
+                throw res.error ?? new Error(t`Login failed`);
             }
+            AuthManager.setAuthRequired(true);
+            AuthManager.setTokens(payload.accessToken, payload.refreshToken);
+            AuthManager.setAuthInitialized(true);
+            requestManager.processQueues();
+            AppInitializer.reset();
+            await AppInitializer.start();
         } catch (err) {
             const msg = getErrorMessage(err);
             setLoginError(msg || t`Login failed`);
@@ -46,17 +50,17 @@ export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
             <div className="w-full max-w-sm rounded-3xl border border-border bg-surface p-6 shadow-2xl">
                 <div className="mb-5 flex items-center gap-3">
                     <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-                        {isAuthRequired ? <Lock className="h-5 w-5" /> : <WifiOff className="h-5 w-5" />}
+                        {showConnectionError ? <WifiOff className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
                     </div>
                     <div>
                         <h1 className="text-lg font-bold tracking-tight text-fg">Suwayomi iome</h1>
                         <p className="text-xs text-muted">
-                            {isAuthRequired ? t`Sign in to continue` : t`Unable to reach server`}
+                            {showConnectionError ? t`Unable to reach server` : t`Sign in to continue`}
                         </p>
                     </div>
                 </div>
 
-                {connectionError && !isAuthRequired ? (
+                {showConnectionError ? (
                     <div className="space-y-4">
                         <div className="max-h-28 overflow-y-auto break-words rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs leading-relaxed text-rose-300">
                             {getErrorMessage(connectionError)}
@@ -69,6 +73,15 @@ export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
                             <RefreshCw className="h-4 w-4" />
                             {t`Retry`}
                         </button>
+                        {isAuthRequired && (
+                            <button
+                                type="button"
+                                onClick={() => AuthManager.removeTokens()}
+                                className="inline-flex w-full items-center justify-center rounded-2xl border border-border bg-surface-elevated px-4 py-2.5 text-xs font-medium text-muted hover:text-fg"
+                            >
+                                {t`Sign out`}
+                            </button>
+                        )}
                     </div>
                 ) : (
                     <form onSubmit={handleLogin} className="space-y-3.5">

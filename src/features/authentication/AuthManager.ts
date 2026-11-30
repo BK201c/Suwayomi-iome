@@ -29,12 +29,14 @@ export class AuthManager {
 
     private static refreshingToken: boolean = false;
 
-    private static subscribe(callback: () => void): () => void {
+    private static subscribe = (callback: () => void): (() => void) => {
         const key = getUniqueId();
-        this.subscribers.set(key, callback);
+        AuthManager.subscribers.set(key, callback);
 
-        return () => this.unsubscribe(key);
-    }
+        return () => AuthManager.unsubscribe(key);
+    };
+
+    private static getNotifierSnapshot = (): string => AuthManager.notifierValue;
 
     private static unsubscribe(key: string): void {
         this.subscribers.delete(key);
@@ -52,7 +54,7 @@ export class AuthManager {
         isInitialized: typeof AuthManager.authInitialized;
         isRefreshingToken: typeof AuthManager.refreshingToken;
     } {
-        useSyncExternalStore(AuthManager.subscribe.bind(AuthManager), () => this.notifierValue);
+        useSyncExternalStore(AuthManager.subscribe, AuthManager.getNotifierSnapshot);
 
         return useMemo(
             () => ({
@@ -145,9 +147,10 @@ export class AuthManager {
         // oxlint-disable-next-line unicorn/consistent-function-scoping
         const decode = (part: string) => {
             const base64 = part.replaceAll('-', '+').replaceAll('_', '/');
+            const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
 
             const json = decodeURIComponent(
-                atob(base64)
+                atob(padded)
                     .split('')
                     .map((char) => `%${char.charCodeAt(0).toString(16).padStart(2, '0')}`)
                     .join(''),

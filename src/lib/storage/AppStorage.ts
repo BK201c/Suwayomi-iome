@@ -75,13 +75,17 @@ export class Storage {
                 return;
             }
 
-            window.dispatchEvent(
-                new StorageEvent('storage', {
-                    key: actualKey,
-                    oldValue: currentValue,
-                    newValue: valueToStore,
-                }),
-            );
+            try {
+                window.dispatchEvent(
+                    new StorageEvent('storage', {
+                        key: actualKey,
+                        oldValue: currentValue,
+                        newValue: valueToStore,
+                    }),
+                );
+            } catch {
+                // Some mobile WebViews restrict synthetic StorageEvent construction
+            }
         };
 
         if (value === undefined) {
