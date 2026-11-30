@@ -204,7 +204,7 @@ export function MangaDetailsPage() {
     return (
         <div className="relative min-h-dvh pb-28">
             {/* Sticky frosted top bar */}
-            <header className="frosted-bar sticky top-0 z-20 border-b border-border/60 pt-[env(safe-area-inset-top,0px)]">
+            <header className="frosted-bar safe-top-bar sticky top-0 z-20 border-b border-border/60">
                 <div className="flex h-13 items-center justify-between gap-2 px-3 sm:px-5">
                     <div className="flex min-w-0 items-center gap-2">
                         <button

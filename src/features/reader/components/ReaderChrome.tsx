@@ -203,7 +203,7 @@ export function ReaderChrome({
 
             {/* Top Chrome: ReaderTopBar + collapsible ReaderUtilsBar */}
             <header
-                className={`frosted-bar isolate fixed inset-x-0 top-0 z-30 border-b border-border/60 pt-[env(safe-area-inset-top,0px)] text-fg transition-[transform,opacity] duration-200 ease-out ${
+                className={`frosted-bar safe-top-bar isolate fixed inset-x-0 top-0 z-30 border-b border-border/60 text-fg transition-[transform,opacity] duration-200 ease-out ${
                     effectiveVisible
                         ? 'translate-y-0 opacity-100'
                         : 'pointer-events-none -translate-y-full opacity-0'
@@ -377,8 +377,8 @@ export function ReaderChrome({
                             : 'right-[calc(0.5rem+env(safe-area-inset-right))]'
                     } ${
                         utilsExpanded
-                            ? 'top-[calc(7.5rem+env(safe-area-inset-top))]'
-                            : 'top-[calc(5.25rem+env(safe-area-inset-top))]'
+                            ? 'top-[calc(7.5rem+env(safe-area-inset-top,0px)+min(env(safe-area-inset-top,0px),0.75rem))]'
+                            : 'top-[calc(5.25rem+env(safe-area-inset-top,0px)+min(env(safe-area-inset-top,0px),0.75rem))]'
                     } bottom-[calc(4.75rem+env(safe-area-inset-bottom))] ${
                         effectiveVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
                     }`}

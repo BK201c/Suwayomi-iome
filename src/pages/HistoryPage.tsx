@@ -26,7 +26,7 @@ export function HistoryPage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar sticky top-0 z-20 border-b border-border pt-[env(safe-area-inset-top,0px)]">
+            <header className="frosted-bar safe-top-bar sticky top-0 z-20 border-b border-border">
                 <div className="flex h-13 items-center px-4">
                     <h1 className="text-lg font-bold tracking-tight text-fg">{t`History`}</h1>
                 </div>

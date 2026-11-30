@@ -75,7 +75,7 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   accent-color: var(--accent);
-  scroll-padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
+  scroll-padding-top: calc(4.25rem + env(safe-area-inset-top, 0px));
   scroll-padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
 }
 
@@ -114,6 +114,11 @@ dialog::backdrop {
   background-color: var(--glass-bg);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+/* Add extra clearance only when safe-area-inset-top > 0 so header text/icons clear iOS status-bar blur bleed */
+.safe-top-bar {
+  padding-top: calc(env(safe-area-inset-top, 0px) + min(env(safe-area-inset-top, 0px), 0.75rem));
 }
 
 .no-scrollbar {

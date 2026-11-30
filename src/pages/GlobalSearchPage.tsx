@@ -77,7 +77,7 @@ export function GlobalSearchPage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar sticky top-0 z-20 border-b border-border pt-[env(safe-area-inset-top)]">
+            <header className="frosted-bar safe-top-bar sticky top-0 z-20 border-b border-border">
                 <form onSubmit={runSearch} className="flex h-13 items-center gap-2 px-3 sm:px-4">
                     <button
                         type="button"

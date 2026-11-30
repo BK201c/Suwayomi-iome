@@ -195,7 +195,7 @@ export function LibraryPage() {
     return (
         <div className="min-h-dvh">
             {/* Compact sticky frosted header */}
-            <header className="frosted-bar sticky top-0 z-20 border-b border-border pt-[env(safe-area-inset-top)]">
+            <header className="frosted-bar safe-top-bar sticky top-0 z-20 border-b border-border">
                 <div className="flex h-13 items-center justify-between gap-2 px-4">
                     {searchOpen ? (
                         <div className="flex flex-1 items-center gap-2 rounded-xl bg-surface-elevated px-3 py-1.5">

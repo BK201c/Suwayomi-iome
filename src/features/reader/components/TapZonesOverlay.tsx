@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     getTapZoneOverlayBlocks,
     type ResolvedTapZoneLayout,
@@ -10,7 +10,6 @@ interface TapZonesOverlayProps {
     layout: ResolvedTapZoneLayout;
     tapInvert: TsumiruTapInvert;
     smallerTapZones: boolean;
-    triggerKey: string;
     alwaysShow: boolean;
     unseen: boolean;
     onSeen: () => void;
@@ -20,31 +19,53 @@ export function TapZonesOverlay({
     layout,
     tapInvert,
     smallerTapZones,
-    triggerKey,
     alwaysShow,
     unseen,
     onSeen,
 }: TapZonesOverlayProps) {
     const { t } = useLingui();
-    const [visible, setVisible] = useState(false);
+    const [flashVisible, setFlashVisible] = useState(false);
+    const onSeenRef = useRef(onSeen);
+    onSeenRef.current = onSeen;
+    const flashTimerRef = useRef<number | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (flashTimerRef.current !== null) {
+                window.clearTimeout(flashTimerRef.current);
+                flashTimerRef.current = null;
+            }
+        };
+    }, []);
 
     useEffect(() => {
         if (layout === 'disabled') {
-            setVisible(false);
+            if (flashTimerRef.current !== null) {
+                window.clearTimeout(flashTimerRef.current);
+                flashTimerRef.current = null;
+            }
+            setFlashVisible(false);
             return;
         }
-        if (!alwaysShow && !unseen) return;
 
-        setVisible(true);
-        if (unseen) onSeen();
+        if (!unseen) return;
 
-        if (alwaysShow) return;
-        const timer = window.setTimeout(() => setVisible(false), 2000);
-        return () => window.clearTimeout(timer);
-    }, [layout, triggerKey, alwaysShow, unseen, onSeen]);
+        setFlashVisible(true);
+        onSeenRef.current();
+
+        if (flashTimerRef.current !== null) {
+            window.clearTimeout(flashTimerRef.current);
+        }
+        // Keep timer in a ref so marking `unseen` false via `onSeen` does not cancel auto-hide.
+        flashTimerRef.current = window.setTimeout(() => {
+            flashTimerRef.current = null;
+            setFlashVisible(false);
+        }, 2000);
+    }, [layout, unseen]);
 
     if (layout === 'disabled') return null;
 
+    const visible = alwaysShow || flashVisible;
     const blocks = getTapZoneOverlayBlocks(layout, tapInvert, smallerTapZones);
 
     return (

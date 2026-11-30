@@ -597,7 +597,6 @@ export function ReaderPage() {
                 layout={tapLayout}
                 tapInvert={tapInvert}
                 smallerTapZones={global.smallerTapZones}
-                triggerKey={`${resolvedMode}-${tapLayout}-${tapInvert}-${global.smallerTapZones}`}
                 alwaysShow={global.showTapZonesOverlay}
                 unseen={global.tapZonesOverlayUnseen}
                 onSeen={() => updateGlobal({ tapZonesOverlayUnseen: false })}
