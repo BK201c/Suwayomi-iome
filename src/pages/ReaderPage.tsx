@@ -1,143 +1,151 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import {
-    ArrowLeft,
-    ChevronLeft,
-    ChevronRight,
-    RotateCw,
-    Settings2,
-} from 'lucide-react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { RotateCw } from 'lucide-react';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { GET_MANGA_READER } from '@/lib/graphql/manga/MangaQuery.ts';
 import { GET_CHAPTERS_READER } from '@/lib/graphql/chapter/ChapterQuery.ts';
 import type {
+    ChapterReaderFieldsFragment,
     GetChaptersReaderQuery,
     GetChaptersReaderQueryVariables,
     GetMangaReaderQuery,
     GetMangaReaderQueryVariables,
 } from '@/lib/graphql/generated/graphql.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
-import { BottomSheet } from '@/components/ui/BottomSheet.tsx';
+import { Confirmation } from '@/base/AppAwaitableComponent.ts';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
-import { useAuthenticatedImage } from '@/hooks/useAuthenticatedImage.ts';
-import { ReaderPageScaleMode } from '@/features/reader/Reader.types.ts';
-import { AppStorage } from '@/lib/storage/AppStorage.ts';
-import { Mangas } from '@/features/manga/services/Mangas.ts';
+import { useWakeLock } from '@/base/hooks/useWakeLock.ts';
+import { Notifications } from '@/base/notification/Notifications.ts';
+import { getErrorMessage } from '@/lib/HelperFunctions.ts';
+import { ReaderChrome } from '@/features/reader/components/ReaderChrome.tsx';
+import {
+    ReaderColorOverlays,
+    ReaderFlashOverlay,
+} from '@/features/reader/components/ReaderOverlays.tsx';
+import { TapZonesOverlay } from '@/features/reader/components/TapZonesOverlay.tsx';
+import { ReaderChapterListSheet } from '@/features/reader/components/ReaderChapterListSheet.tsx';
+import { ReaderModeQuickSheet } from '@/features/reader/components/ReaderModeQuickSheet.tsx';
+import {
+    ReaderPageActionsSheet,
+    type PageActionTarget,
+} from '@/features/reader/components/ReaderPageActionsSheet.tsx';
+import { ReaderSettingsSheet } from '@/features/reader/components/ReaderSettingsSheet.tsx';
+import {
+    ContinuousViewport,
+    type ContinuousViewportHandle,
+} from '@/features/reader/components/ContinuousViewport.tsx';
+import {
+    PagedViewport,
+    type PagedViewportHandle,
+} from '@/features/reader/components/PagedViewport.tsx';
+import {
+    getChapterGapCount,
+    isPagedReaderMode,
+    isRtlReaderMode,
+    isVerticalReaderMode,
+    resolveEffectiveReadingMode,
+    showsDoublePages,
+    useReaderSettingsStore,
+} from '@/features/reader/settings/readerSettingsStore.ts';
+import {
+    resolveEffectiveTapInvert,
+    resolveEffectiveTapZoneLayout,
+} from '@/features/reader/tap-zones/tapZones.ts';
+import { useThemeStore } from '@/state/themeStore.ts';
 import { useLingui } from '@/i18n/index.ts';
 
-interface LocalReaderPrefs {
-    mode: 'webtoon' | 'vertical' | 'paged_ltr' | 'paged_rtl';
-    scale: ReaderPageScaleMode;
-    pageGap: number;
-    bgMode: 'theme' | 'black' | 'white';
-}
-
-const DEFAULT_PREFS: LocalReaderPrefs = {
-    mode: 'webtoon',
-    scale: ReaderPageScaleMode.WIDTH,
-    pageGap: 0,
-    bgMode: 'black',
-};
-
-const READER_PREFS_KEY = 'iome_reader_prefs';
-
-function loadReaderPrefs(mangaIsWebtoon: boolean): LocalReaderPrefs {
-    const saved = AppStorage.local.getItemParsed<Partial<LocalReaderPrefs> | null>(READER_PREFS_KEY, null);
-    if (saved) return { ...DEFAULT_PREFS, ...saved };
-    return {
-        ...DEFAULT_PREFS,
-        mode: mangaIsWebtoon ? 'webtoon' : 'vertical',
-    };
-}
-
-function ReaderPageImage({
-    url,
-    index,
-    eager,
-    scale,
-    className,
-}: {
-    url: string;
-    index: number;
-    eager: boolean;
-    scale: ReaderPageScaleMode;
-    className?: string;
-}) {
-    const { targetRef, src, loading, errored, retry } = useAuthenticatedImage<HTMLDivElement>(url, {
-        eager,
-        priority: eager,
-    });
-
-    return (
-        <div
-            ref={targetRef}
-            className="flex min-h-[240px] w-full items-center justify-center"
-        >
-            {src && !errored ? (
-                <img
-                    src={src}
-                    alt={`Page ${index + 1}`}
-                    decoding="async"
-                    className={
-                        className ??
-                        `mx-auto block h-auto ${
-                            scale === ReaderPageScaleMode.ORIGINAL ? 'max-w-full' : 'w-full'
-                        }`
-                    }
-                />
-            ) : loading ? (
-                <div className="flex h-64 w-full items-center justify-center">
-                    <div className="h-6 w-6 animate-spin rounded-full border-2 border-accent/25 border-t-accent" />
-                </div>
-            ) : (
-                <button
-                    type="button"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        retry();
-                    }}
-                    className="my-8 inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-2 text-xs font-semibold text-fg ring-1 ring-border"
-                >
-                    <RotateCw className="h-4 w-4" />
-                    Page {index + 1} · Retry
-                </button>
-            )}
-        </div>
+function useIsLandscape() {
+    const [isLandscape, setIsLandscape] = useState(
+        typeof window !== 'undefined' ? window.innerWidth > window.innerHeight : false,
     );
+    useEffect(() => {
+        const update = () => setIsLandscape(window.innerWidth > window.innerHeight);
+        window.addEventListener('resize', update);
+        return () => window.removeEventListener('resize', update);
+    }, []);
+    return isLandscape;
 }
 
 export function ReaderPage() {
     const { mangaId, chapterIndex } = useParams<{ mangaId: string; chapterIndex: string }>();
     const navigate = useNavigate();
+    const location = useLocation();
     const { t } = useLingui();
+    const isLandscape = useIsLandscape();
+    const themePreset = useThemeStore((s) => s.preset);
 
     const numericMangaId = Number(mangaId ?? 0);
     const numericChapterOrder = Number(chapterIndex ?? 1);
+    const routeState = (location.state as { openAtEnd?: boolean } | null) ?? null;
 
-    const { data: mangaData } = requestManager.useGetManga<GetMangaReaderQuery, GetMangaReaderQueryVariables>(
-        GET_MANGA_READER,
-        numericMangaId,
-        { skip: !numericMangaId },
-    );
+    const global = useReaderSettingsStore((s) => s.global);
+    const series = useReaderSettingsStore((s) => s.series[numericMangaId]);
+    const sessionHudVisible = useReaderSettingsStore((s) => s.sessionHudVisible);
+    const setSessionHudVisible = useReaderSettingsStore((s) => s.setSessionHudVisible);
+    const autoScrollActive = useReaderSettingsStore((s) => s.autoScrollActive);
+    const setAutoScrollActive = useReaderSettingsStore((s) => s.setAutoScrollActive);
+    const updateGlobal = useReaderSettingsStore((s) => s.updateGlobal);
+    const updateSeries = useReaderSettingsStore((s) => s.updateSeries);
+
+    useWakeLock(global.keepScreenOn);
+
+    // Clear auto-scroll when leaving reader completely
+    useEffect(() => {
+        return () => {
+            useReaderSettingsStore.getState().setAutoScrollActive(false);
+            useReaderSettingsStore.getState().setFilterPreviewActive(false);
+        };
+    }, []);
+
+    const { data: mangaData } = requestManager.useGetManga<
+        GetMangaReaderQuery,
+        GetMangaReaderQueryVariables
+    >(GET_MANGA_READER, numericMangaId, { skip: !numericMangaId });
+
     const { data: chaptersData, loading: chaptersLoading } = requestManager.useGetMangaChapters<
         GetChaptersReaderQuery,
         GetChaptersReaderQueryVariables
     >(GET_CHAPTERS_READER, numericMangaId, { skip: !numericMangaId });
 
     const manga = mangaData?.manga;
-    const isLikelyWebtoon = useMemo(
-        () => (manga ? Mangas.isLongStripType(manga) : true),
-        [manga],
+    const resolvedMode = useMemo(
+        () =>
+            resolveEffectiveReadingMode(
+                series?.readingMode,
+                global.defaultReadingMode,
+                global.autoWebtoonMode,
+                manga,
+            ),
+        [series?.readingMode, global.defaultReadingMode, global.autoWebtoonMode, manga],
     );
 
-    const [prefs, setPrefs] = useState<LocalReaderPrefs>(() => loadReaderPrefs(isLikelyWebtoon));
-    const updatePrefs = (patch: Partial<LocalReaderPrefs>) => {
-        setPrefs((prev) => {
-            const next = { ...prev, ...patch };
-            AppStorage.local.setItem(READER_PREFS_KEY, next);
-            return next;
-        });
-    };
+    const tapLayout = useMemo(
+        () =>
+            resolveEffectiveTapZoneLayout(
+                resolvedMode,
+                series?.tapZoneLayout,
+                global.pagedNavigationLayout,
+                global.longStripNavigationLayout,
+            ),
+        [
+            resolvedMode,
+            series?.tapZoneLayout,
+            global.pagedNavigationLayout,
+            global.longStripNavigationLayout,
+        ],
+    );
+
+    const tapInvert = useMemo(
+        () =>
+            resolveEffectiveTapInvert(
+                resolvedMode,
+                tapLayout,
+                series?.tapInvert,
+                global.pagedTapInvert,
+                global.longStripTapInvert,
+            ),
+        [resolvedMode, tapLayout, series?.tapInvert, global.pagedTapInvert, global.longStripTapInvert],
+    );
 
     const orderedChapters = useMemo(() => {
         const nodes = chaptersData?.chapters.nodes ?? [];
@@ -151,7 +159,9 @@ export function ReaderPage() {
     const currentChapter = currentIdx >= 0 ? orderedChapters[currentIdx] : undefined;
     const prevChapter = currentIdx > 0 ? orderedChapters[currentIdx - 1] : undefined;
     const nextChapter =
-        currentIdx >= 0 && currentIdx < orderedChapters.length - 1 ? orderedChapters[currentIdx + 1] : undefined;
+        currentIdx >= 0 && currentIdx < orderedChapters.length - 1
+            ? orderedChapters[currentIdx + 1]
+            : undefined;
 
     const [fetchPages, { data: pagesData, loading: pagesLoading, error: pagesError }] =
         requestManager.useGetChapterPagesFetch(currentChapter?.id ?? -1);
@@ -163,23 +173,61 @@ export function ReaderPage() {
         fetchPages({ variables: { input: { chapterId: currentChapter.id } } }).catch(() => {});
     }, [currentChapter?.id, fetchPages]);
 
-    const pages = pagesData?.fetchChapterPages?.pages ?? [];
+    const fetchedChapterPages = pagesData?.fetchChapterPages;
+    const pages =
+        currentChapter && fetchedChapterPages?.chapter?.id === currentChapter.id
+            ? fetchedChapterPages.pages
+            : [];
     const totalPages = pages.length;
 
     const [currentPage, setCurrentPage] = useState(0);
-    const [hudVisible, setHudVisible] = useState(true);
+    const [hudVisible, setHudVisible] = useState<boolean>(
+        () => sessionHudVisible ?? global.initialOverlay,
+    );
     const [settingsOpen, setSettingsOpen] = useState(false);
+    const [chapterListOpen, setChapterListOpen] = useState(false);
+    const [modePickerOpen, setModePickerOpen] = useState(false);
+    const [pageActionsTargets, setPageActionsTargets] = useState<PageActionTarget[] | null>(null);
+    const [retryNonce, setRetryNonce] = useState(0);
 
+    const continuousRef = useRef<ContinuousViewportHandle>(null);
+    const pagedRef = useRef<PagedViewportHandle>(null);
+
+    const updateHudVisible = useCallback(
+        (next: boolean | ((prev: boolean) => boolean)) => {
+            setHudVisible((prev) => {
+                const resolved = typeof next === 'function' ? next(prev) : next;
+                setSessionHudVisible(resolved);
+                return resolved;
+            });
+        },
+        [setSessionHudVisible],
+    );
+
+    // Restore page on chapter load
+    const restoredChapterRef = useRef<number | null>(null);
     useEffect(() => {
-        if (!currentChapter) return;
-        const startPage =
-            currentChapter.isRead || currentChapter.lastPageRead >= totalPages
-                ? 0
-                : Math.max(0, currentChapter.lastPageRead);
-        setCurrentPage(startPage);
-        window.scrollTo({ top: 0 });
-    }, [currentChapter?.id, totalPages]);
+        if (!currentChapter || totalPages === 0) return;
+        if (restoredChapterRef.current === currentChapter.id) return;
+        restoredChapterRef.current = currentChapter.id;
 
+        const startPage = routeState?.openAtEnd
+            ? Math.max(0, totalPages - 1)
+            : currentChapter.isRead || currentChapter.lastPageRead >= totalPages
+              ? 0
+              : Math.max(0, currentChapter.lastPageRead);
+        setCurrentPage(startPage);
+
+        if (!isPagedReaderMode(resolvedMode)) {
+            if (startPage > 0) {
+                window.setTimeout(() => continuousRef.current?.scrollToPage(startPage), 80);
+            } else {
+                window.scrollTo({ top: 0 });
+            }
+        }
+    }, [currentChapter, totalPages, routeState?.openAtEnd, resolvedMode]);
+
+    // Debounced reading progress persistence
     const lastSavedRef = useRef<{ chapterId: number; page: number; isRead: boolean } | null>(null);
     useEffect(() => {
         if (!currentChapter?.id || totalPages === 0) return;
@@ -192,7 +240,11 @@ export function ReaderPage() {
         if (alreadySame) return;
 
         const timer = window.setTimeout(() => {
-            lastSavedRef.current = { chapterId: currentChapter.id, page: currentPage, isRead: isLastPage };
+            lastSavedRef.current = {
+                chapterId: currentChapter.id,
+                page: currentPage,
+                isRead: isLastPage,
+            };
             requestManager
                 .updateChapter(currentChapter.id, {
                     lastPageRead: currentPage,
@@ -204,73 +256,9 @@ export function ReaderPage() {
         return () => window.clearTimeout(timer);
     }, [currentChapter?.id, currentPage, totalPages]);
 
-    const isContinuous = prefs.mode === 'webtoon' || prefs.mode === 'vertical';
-    const isRtl = prefs.mode === 'paged_rtl';
-
-    const pageImgRefs = useRef<(HTMLDivElement | null)[]>([]);
+    // Preload upcoming pages in paged mode
     useEffect(() => {
-        if (!isContinuous || totalPages === 0) return;
-        const observer = new IntersectionObserver(
-            (entries) => {
-                let bestIdx = -1;
-                let bestRatio = 0;
-                for (const entry of entries) {
-                    const idx = Number((entry.target as HTMLElement).dataset.pageIndex ?? -1);
-                    if (idx >= 0 && entry.intersectionRatio > bestRatio) {
-                        bestRatio = entry.intersectionRatio;
-                        bestIdx = idx;
-                    }
-                }
-                if (bestIdx >= 0) {
-                    setCurrentPage(bestIdx);
-                }
-            },
-            { threshold: [0.15, 0.5, 0.85] },
-        );
-
-        pageImgRefs.current.forEach((el) => {
-            if (el) observer.observe(el);
-        });
-        return () => observer.disconnect();
-    }, [isContinuous, totalPages, pages]);
-
-    const goToChapter = useCallback(
-        (chapterOrder: number) => {
-            navigate(AppRoutes.reader.path(numericMangaId, chapterOrder), { replace: true });
-        },
-        [navigate, numericMangaId],
-    );
-
-    const stepPage = useCallback(
-        (delta: 1 | -1) => {
-            if (totalPages === 0) return;
-            const next = currentPage + delta;
-            if (next < 0) {
-                if (prevChapter) goToChapter(prevChapter.sourceOrder);
-                return;
-            }
-            if (next >= totalPages) {
-                if (nextChapter) goToChapter(nextChapter.sourceOrder);
-                return;
-            }
-            setCurrentPage(next);
-        },
-        [currentPage, totalPages, prevChapter, nextChapter, goToChapter],
-    );
-
-    useEffect(() => {
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (isContinuous) return;
-            if (e.key === 'ArrowRight') stepPage(isRtl ? -1 : 1);
-            else if (e.key === 'ArrowLeft') stepPage(isRtl ? 1 : -1);
-        };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [isContinuous, isRtl, stepPage]);
-
-    // Preload upcoming pages through authenticated requestImage in paged mode
-    useEffect(() => {
-        if (isContinuous || !pages.length) return;
+        if (!isPagedReaderMode(resolvedMode) || !pages.length) return;
         const cleanups: (() => void)[] = [];
         for (let offset = 1; offset <= 2; offset++) {
             const url = pages[currentPage + offset];
@@ -282,58 +270,249 @@ export function ReaderPage() {
             }
         }
         return () => cleanups.forEach((fn) => fn());
-    }, [isContinuous, currentPage, pages]);
+    }, [resolvedMode, currentPage, pages]);
 
-    const handleSliderChange = (pageIdx: number) => {
-        setCurrentPage(pageIdx);
-        if (isContinuous) {
-            pageImgRefs.current[pageIdx]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const gapConfirmingRef = useRef(false);
+    const goToChapter = useCallback(
+        async (target: ChapterReaderFieldsFragment, openAtEnd = false) => {
+            if (gapConfirmingRef.current) return;
+            if (currentChapter) {
+                const forward = target.sourceOrder >= currentChapter.sourceOrder;
+                const higher = forward ? target.chapterNumber : currentChapter.chapterNumber;
+                const lower = forward ? currentChapter.chapterNumber : target.chapterNumber;
+                const gapCount = getChapterGapCount(higher, lower);
+                if (gapCount > 0) {
+                    gapConfirmingRef.current = true;
+                    setAutoScrollActive(false);
+                    try {
+                        await Confirmation.show({
+                            title: t`Missing chapters`,
+                            message: t('Missing chapters warning', { count: gapCount }),
+                            actions: {
+                                confirm: { title: t`Continue` },
+                            },
+                        });
+                    } catch {
+                        gapConfirmingRef.current = false;
+                        return;
+                    }
+                    gapConfirmingRef.current = false;
+                }
+            }
+            navigate(AppRoutes.reader.path(numericMangaId, target.sourceOrder), {
+                replace: true,
+                state: openAtEnd ? { openAtEnd: true } : undefined,
+            });
+        },
+        [currentChapter, navigate, numericMangaId, setAutoScrollActive, t],
+    );
+
+    const handleSeekPage = useCallback(
+        (pageIdx: number) => {
+            setCurrentPage(pageIdx);
+            if (!isPagedReaderMode(resolvedMode)) {
+                continuousRef.current?.scrollToPage(pageIdx);
+            } else {
+                pagedRef.current?.jumpToRawPage(pageIdx);
+            }
+        },
+        [resolvedMode],
+    );
+
+    const handleToggleBookmark = useCallback(async () => {
+        if (!currentChapter) return;
+        try {
+            await requestManager.updateChapter(currentChapter.id, {
+                isBookmarked: !currentChapter.isBookmarked,
+            }).response;
+            Notifications.success(t`Bookmark updated`);
+        } catch (err) {
+            Notifications.error(t`Failed to update`, getErrorMessage(err));
         }
-    };
+    }, [currentChapter, t]);
 
-    const bgClass =
-        prefs.bgMode === 'black'
-            ? 'bg-black text-white'
-            : prefs.bgMode === 'white'
-              ? 'bg-white text-black'
-              : 'bg-bg text-fg';
+    const handleRetryFailedPages = useCallback(() => {
+        setRetryNonce((n) => n + 1);
+        if (currentChapter?.id && pagesError) {
+            fetchPages({ variables: { input: { chapterId: currentChapter.id } } }).catch(() => {});
+        }
+    }, [currentChapter?.id, pagesError, fetchPages]);
+
+    const isPaged = isPagedReaderMode(resolvedMode);
+    const isVertical = isVerticalReaderMode(resolvedMode);
+    const isRtl = isRtlReaderMode(resolvedMode);
+
+    // Tsumiru 1-to-1 Keyboard Shortcuts
+    useEffect(() => {
+        const onKeyDown = (e: KeyboardEvent) => {
+            const target = e.target as HTMLElement | null;
+            if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+            if (settingsOpen || chapterListOpen || modePickerOpen || pageActionsTargets) {
+                if (e.key === 'Escape') {
+                    setSettingsOpen(false);
+                    setChapterListOpen(false);
+                    setModePickerOpen(false);
+                    setPageActionsTargets(null);
+                }
+                return;
+            }
+
+            const key = e.key.toLowerCase();
+            if (key === 'escape') {
+                e.preventDefault();
+                updateHudVisible((v) => !v);
+                return;
+            }
+            if (key === ' ') {
+                e.preventDefault();
+                if (isVertical) {
+                    setAutoScrollActive(!autoScrollActive);
+                } else if (e.shiftKey) {
+                    pagedRef.current?.stepPrevious();
+                } else {
+                    pagedRef.current?.stepNext();
+                }
+                return;
+            }
+            if ((e.key === '=' || e.key === '+') && isVertical) {
+                e.preventDefault();
+                const isScrollAuto =
+                    resolvedMode === 'webtoon' || resolvedMode === 'continuous_vertical';
+                if (isScrollAuto) {
+                    updateGlobal({
+                        autoScrollIntervalSeconds: Math.max(1, global.autoScrollIntervalSeconds - 1),
+                    });
+                } else {
+                    updateGlobal({
+                        autoAdvanceIntervalSeconds: Math.max(
+                            1,
+                            global.autoAdvanceIntervalSeconds - 1,
+                        ),
+                    });
+                }
+                return;
+            }
+            if (e.key === '-' && isVertical) {
+                e.preventDefault();
+                const isScrollAuto =
+                    resolvedMode === 'webtoon' || resolvedMode === 'continuous_vertical';
+                if (isScrollAuto) {
+                    updateGlobal({
+                        autoScrollIntervalSeconds: Math.min(30, global.autoScrollIntervalSeconds + 1),
+                    });
+                } else {
+                    updateGlobal({
+                        autoAdvanceIntervalSeconds: Math.min(
+                            30,
+                            global.autoAdvanceIntervalSeconds + 1,
+                        ),
+                    });
+                }
+                return;
+            }
+
+            const stepForward = () => {
+                if (isPaged) pagedRef.current?.stepNext();
+                else if (!continuousRef.current?.scrollByFraction(1) && nextChapter) {
+                    goToChapter(nextChapter, false);
+                }
+            };
+            const stepBackward = () => {
+                if (isPaged) pagedRef.current?.stepPrevious();
+                else if (!continuousRef.current?.scrollByFraction(-1) && prevChapter) {
+                    goToChapter(prevChapter, true);
+                }
+            };
+
+            if (e.key === 'ArrowLeft' || key === 'a') {
+                e.preventDefault();
+                if (isRtl) stepForward();
+                else stepBackward();
+            } else if (e.key === 'ArrowRight' || key === 'd') {
+                e.preventDefault();
+                if (isRtl) stepBackward();
+                else stepForward();
+            } else if (e.key === 'ArrowUp' || key === 'w' || e.key === 'PageUp') {
+                e.preventDefault();
+                stepBackward();
+            } else if (e.key === 'ArrowDown' || key === 's' || e.key === 'PageDown') {
+                e.preventDefault();
+                stepForward();
+            } else if (e.key === ',' || key === 'p') {
+                e.preventDefault();
+                if (prevChapter) goToChapter(prevChapter, true);
+            } else if (e.key === '.' || key === 'n') {
+                e.preventDefault();
+                if (nextChapter) goToChapter(nextChapter, false);
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                handleSeekPage(0);
+            } else if (e.key === 'End' && totalPages > 0) {
+                e.preventDefault();
+                handleSeekPage(totalPages - 1);
+            } else if (key === 'o' && isPaged) {
+                const wantDouble = showsDoublePages(
+                    global.pageLayout,
+                    !isVertical,
+                    isLandscape,
+                    global.trueDualPageSpread,
+                );
+                if (wantDouble) {
+                    e.preventDefault();
+                    const curOffset = series?.offsetDoublePages ?? global.offsetDoublePages;
+                    updateSeries(numericMangaId, { offsetDoublePages: !curOffset });
+                }
+            }
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [
+        settingsOpen,
+        chapterListOpen,
+        modePickerOpen,
+        pageActionsTargets,
+        isVertical,
+        isPaged,
+        isRtl,
+        isLandscape,
+        resolvedMode,
+        autoScrollActive,
+        setAutoScrollActive,
+        global,
+        series?.offsetDoublePages,
+        numericMangaId,
+        updateGlobal,
+        updateSeries,
+        updateHudVisible,
+        prevChapter,
+        nextChapter,
+        goToChapter,
+        handleSeekPage,
+        totalPages,
+    ]);
+
+    // Tsumiru background colors
+    const bgStyle: React.CSSProperties =
+        global.backgroundColor === 'black'
+            ? { backgroundColor: '#000000', color: '#ffffff' }
+            : global.backgroundColor === 'gray'
+              ? { backgroundColor: '#202125', color: '#eef0ff' }
+              : global.backgroundColor === 'white'
+                ? { backgroundColor: '#ffffff', color: '#111322' }
+                : themePreset === 'light'
+                  ? { backgroundColor: '#ffffff', color: '#111322' }
+                  : { backgroundColor: '#202125', color: '#eef0ff' };
 
     return (
-        <div className={`relative min-h-dvh select-none ${bgClass}`}>
-            {/* Auto-hiding Top HUD */}
-            <header
-                className={`frosted-bar fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 border-b border-border/60 px-3 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2.5 text-fg transition-transform duration-200 ${
-                    hudVisible ? 'translate-y-0' : '-translate-y-full'
-                }`}
-            >
-                <div className="flex min-w-0 items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={() => navigate(-1)}
-                        aria-label={t`Back`}
-                        className="rounded-xl p-2 hover:bg-surface-hover"
-                    >
-                        <ArrowLeft className="h-5 w-5" />
-                    </button>
-                    <div className="min-w-0">
-                        <div className="truncate text-xs font-medium text-muted">
-                            {manga?.title ?? 'Reader'}
-                        </div>
-                        <div className="truncate text-sm font-semibold text-fg">
-                            {currentChapter?.name ?? t`Loading chapter...`}
-                        </div>
-                    </div>
-                </div>
-                <button
-                    type="button"
-                    onClick={() => setSettingsOpen(true)}
-                    aria-label={t`Reader Settings`}
-                    className="rounded-xl p-2 hover:bg-surface-hover"
-                >
-                    <Settings2 className="h-5 w-5" />
-                </button>
-            </header>
-
+        <div
+            className={`relative min-h-dvh select-none ${
+                global.ignoreSafeArea
+                    ? ''
+                    : 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
+            }`}
+            style={bgStyle}
+        >
             <main>
                 {chaptersLoading || (pagesLoading && !pages.length) ? (
                     <div className="flex min-h-dvh items-center justify-center">
@@ -344,256 +523,135 @@ export function ReaderPage() {
                         <p className="text-sm text-rose-400">{t`Failed to load chapter pages.`}</p>
                         <button
                             type="button"
-                            onClick={() =>
-                                currentChapter?.id &&
-                                fetchPages({ variables: { input: { chapterId: currentChapter.id } } })
-                            }
+                            onClick={handleRetryFailedPages}
                             className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white"
                         >
                             <RotateCw className="h-4 w-4" />
                             {t`Retry`}
                         </button>
                     </div>
-                ) : isContinuous ? (
-                    <div
-                        onClick={() => setHudVisible((v) => !v)}
-                        className="mx-auto flex max-w-3xl flex-col items-center pt-14 pb-20"
-                        style={{
-                            rowGap:
-                                prefs.mode === 'vertical'
-                                    ? `${Math.max(8, prefs.pageGap)}px`
-                                    : `${prefs.pageGap}px`,
+                ) : isPaged ? (
+                    <PagedViewport
+                        ref={pagedRef}
+                        mangaId={numericMangaId}
+                        pages={pages}
+                        currentPage={currentPage}
+                        resolvedMode={resolvedMode}
+                        tapLayout={tapLayout}
+                        tapInvert={tapInvert}
+                        isLandscape={isLandscape}
+                        hudVisible={hudVisible}
+                        retryNonce={retryNonce}
+                        onPageChange={setCurrentPage}
+                        onToggleHud={() => updateHudVisible((v) => !v)}
+                        onNextBoundary={() => {
+                            if (nextChapter && global.swipeChapterToggle) {
+                                goToChapter(nextChapter, false);
+                            }
                         }}
-                    >
-                        {pages.map((url, idx) => (
-                            <div
-                                key={`${currentChapter?.id}-${idx}`}
-                                ref={(el) => {
-                                    pageImgRefs.current[idx] = el;
-                                }}
-                                data-page-index={idx}
-                                className="w-full"
-                            >
-                                <ReaderPageImage
-                                    url={url}
-                                    index={idx}
-                                    eager={idx < 3}
-                                    scale={prefs.scale}
-                                />
-                            </div>
-                        ))}
-
-                        {/* End of chapter transition bar */}
-                        <div className="mt-6 flex w-full max-w-md flex-col items-center gap-3 px-4 py-6 text-center">
-                            <p className="text-xs text-muted">
-                                {t`End of`} {currentChapter?.name}
-                            </p>
-                            <div className="flex w-full gap-2">
-                                {prevChapter && (
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            goToChapter(prevChapter.sourceOrder);
-                                        }}
-                                        className="flex-1 rounded-2xl border border-border bg-surface px-4 py-3 text-xs font-semibold text-fg"
-                                    >
-                                        {t`Previous Chapter`}
-                                    </button>
-                                )}
-                                {nextChapter && (
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            goToChapter(nextChapter.sourceOrder);
-                                        }}
-                                        className="flex-1 rounded-2xl bg-accent px-4 py-3 text-xs font-semibold text-white"
-                                    >
-                                        {t`Next Chapter`}
-                                    </button>
-                                )}
-                            </div>
-                        </div>
-                    </div>
+                        onPreviousBoundary={() => {
+                            if (prevChapter && global.swipeChapterToggle) {
+                                goToChapter(prevChapter, true);
+                            }
+                        }}
+                        onLongPressPages={(slotPages) => {
+                            setPageActionsTargets(
+                                slotPages.map((p) => ({ index: p.pageIndex, url: p.url })),
+                            );
+                        }}
+                    />
                 ) : (
-                    <div className="relative flex min-h-dvh items-center justify-center px-1 pt-12 pb-16">
-                        {pages[currentPage] && (
-                            <ReaderPageImage
-                                url={pages[currentPage]}
-                                index={currentPage}
-                                eager
-                                scale={prefs.scale}
-                                className={`max-h-[calc(100dvh-2rem)] max-w-full object-contain ${
-                                    prefs.scale === ReaderPageScaleMode.WIDTH ? 'w-full' : ''
-                                }`}
-                            />
-                        )}
-
-                        <button
-                            type="button"
-                            aria-label={isRtl ? 'Next page' : 'Previous page'}
-                            onClick={() => stepPage(isRtl ? 1 : -1)}
-                            className="absolute inset-y-0 left-0 w-[30%] cursor-pointer bg-transparent"
-                        />
-                        <button
-                            type="button"
-                            aria-label="Toggle reader menu"
-                            onClick={() => setHudVisible((v) => !v)}
-                            className="absolute inset-y-0 left-[30%] w-[40%] cursor-pointer bg-transparent"
-                        />
-                        <button
-                            type="button"
-                            aria-label={isRtl ? 'Previous page' : 'Next page'}
-                            onClick={() => stepPage(isRtl ? -1 : 1)}
-                            className="absolute inset-y-0 right-0 w-[30%] cursor-pointer bg-transparent"
-                        />
-                    </div>
+                    <ContinuousViewport
+                        ref={continuousRef}
+                        mangaId={numericMangaId}
+                        pages={pages}
+                        currentChapter={currentChapter}
+                        prevChapter={prevChapter}
+                        nextChapter={nextChapter}
+                        currentPage={currentPage}
+                        resolvedMode={resolvedMode}
+                        tapLayout={tapLayout}
+                        tapInvert={tapInvert}
+                        hudVisible={hudVisible}
+                        retryNonce={retryNonce}
+                        onPageChange={setCurrentPage}
+                        onToggleHud={() => updateHudVisible((v) => !v)}
+                        onHideHud={() => updateHudVisible(false)}
+                        onGoChapter={(ch, openAtEnd) => goToChapter(ch, openAtEnd)}
+                        onLongPressPage={(idx) => {
+                            const url = pages[idx];
+                            if (url) setPageActionsTargets([{ index: idx, url }]);
+                        }}
+                    />
                 )}
             </main>
 
-            {/* Floating minimal page indicator when HUD is hidden */}
-            {!hudVisible && totalPages > 0 && (
-                <div className="pointer-events-none fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
-                    {currentPage + 1} / {totalPages}
-                </div>
-            )}
+            {/* Color filters, flash anti-ghosting, and tap-zone hint overlays */}
+            <ReaderColorOverlays />
+            <ReaderFlashOverlay currentIndex={currentPage} />
+            <TapZonesOverlay
+                layout={tapLayout}
+                tapInvert={tapInvert}
+                smallerTapZones={global.smallerTapZones}
+                triggerKey={`${resolvedMode}-${tapLayout}-${tapInvert}-${global.smallerTapZones}`}
+                alwaysShow={global.showTapZonesOverlay}
+                unseen={global.tapZonesOverlayUnseen}
+                onSeen={() => updateGlobal({ tapZonesOverlayUnseen: false })}
+            />
 
-            {/* Auto-hiding Bottom HUD */}
-            <footer
-                className={`frosted-bar fixed inset-x-0 bottom-0 z-30 border-t border-border/60 px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-fg transition-transform duration-200 ${
-                    hudVisible ? 'translate-y-0' : 'translate-y-full'
-                }`}
-            >
-                <div className="mx-auto flex max-w-2xl items-center gap-3">
-                    <button
-                        type="button"
-                        disabled={!prevChapter}
-                        onClick={() => prevChapter && goToChapter(prevChapter.sourceOrder)}
-                        aria-label={t`Previous Chapter`}
-                        className="rounded-xl p-2 hover:bg-surface-hover disabled:opacity-35"
-                    >
-                        <ChevronLeft className="h-5 w-5" />
-                    </button>
+            {/* Tsumiru-parity Chrome */}
+            <ReaderChrome
+                manga={manga}
+                chapter={currentChapter}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                hudVisible={hudVisible}
+                resolvedMode={resolvedMode}
+                isLandscape={isLandscape}
+                isMobileScreen={!isLandscape}
+                hasPrevChapter={Boolean(prevChapter)}
+                hasNextChapter={Boolean(nextChapter)}
+                onBack={() => navigate(-1)}
+                onToggleBookmark={handleToggleBookmark}
+                onRetryFailedPages={handleRetryFailedPages}
+                onSeekPage={handleSeekPage}
+                onPreviousChapter={() => prevChapter && goToChapter(prevChapter, true)}
+                onNextChapter={() => nextChapter && goToChapter(nextChapter, false)}
+                onOpenChapterList={() => setChapterListOpen(true)}
+                onOpenModePicker={() => setModePickerOpen(true)}
+                onOpenSettings={() => setSettingsOpen(true)}
+            />
 
-                    <div className="flex flex-1 items-center gap-3">
-                        <span className="w-14 shrink-0 text-center text-xs font-semibold tabular-nums text-muted">
-                            {totalPages ? `${currentPage + 1}/${totalPages}` : '-'}
-                        </span>
-                        <input
-                            type="range"
-                            min={0}
-                            max={Math.max(0, totalPages - 1)}
-                            value={currentPage}
-                            disabled={totalPages === 0}
-                            onChange={(e) => handleSliderChange(Number(e.target.value))}
-                            className="h-1.5 flex-1 cursor-pointer accent-accent"
-                        />
-                    </div>
+            {/* Sheets */}
+            <ReaderChapterListSheet
+                open={chapterListOpen}
+                onOpenChange={setChapterListOpen}
+                chapters={orderedChapters}
+                currentChapterId={currentChapter?.id}
+                onSelectChapter={(ch) => goToChapter(ch, false)}
+            />
 
-                    <button
-                        type="button"
-                        disabled={!nextChapter}
-                        onClick={() => nextChapter && goToChapter(nextChapter.sourceOrder)}
-                        aria-label={t`Next Chapter`}
-                        className="rounded-xl p-2 hover:bg-surface-hover disabled:opacity-35"
-                    >
-                        <ChevronRight className="h-5 w-5" />
-                    </button>
-                </div>
-            </footer>
+            <ReaderModeQuickSheet
+                open={modePickerOpen}
+                onOpenChange={setModePickerOpen}
+                value={series?.readingMode ?? 'default'}
+                onChange={(readingMode) => updateSeries(numericMangaId, { readingMode })}
+            />
 
-            {/* Reader Settings Vaul BottomSheet */}
-            <BottomSheet open={settingsOpen} onOpenChange={setSettingsOpen} title={t`Reader Settings`}>
-                <div className="space-y-5">
-                    <div className="space-y-2">
-                        <h3 className="text-xs font-semibold tracking-wider text-muted uppercase">
-                            {t`Reading mode`}
-                        </h3>
-                        <div className="grid grid-cols-2 gap-2">
-                            {(
-                                [
-                                    ['webtoon', t`Webtoon`],
-                                    ['vertical', t`Continuous vertical`],
-                                    ['paged_ltr', t`Single Page (LTR)`],
-                                    ['paged_rtl', t`Single Page (RTL)`],
-                                ] as const
-                            ).map(([id, label]) => (
-                                <button
-                                    key={id}
-                                    type="button"
-                                    onClick={() => updatePrefs({ mode: id })}
-                                    className={`rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
-                                        prefs.mode === id
-                                            ? 'bg-accent-soft text-accent ring-1 ring-accent/40'
-                                            : 'bg-surface-elevated text-muted hover:text-fg'
-                                    }`}
-                                >
-                                    {label}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+            <ReaderPageActionsSheet
+                open={pageActionsTargets !== null}
+                onOpenChange={(open) => {
+                    if (!open) setPageActionsTargets(null);
+                }}
+                pages={pageActionsTargets ?? []}
+            />
 
-                    <div className="space-y-2">
-                        <h3 className="text-xs font-semibold tracking-wider text-muted uppercase">
-                            {t`Page background`}
-                        </h3>
-                        <div className="grid grid-cols-3 gap-2">
-                            {(
-                                [
-                                    ['black', t`Black`],
-                                    ['theme', t`Theme`],
-                                    ['white', t`White`],
-                                ] as const
-                            ).map(([id, label]) => (
-                                <button
-                                    key={id}
-                                    type="button"
-                                    onClick={() => updatePrefs({ bgMode: id })}
-                                    className={`rounded-xl px-3 py-2 text-xs font-semibold ${
-                                        prefs.bgMode === id
-                                            ? 'bg-accent text-white'
-                                            : 'bg-surface-elevated text-muted hover:text-fg'
-                                    }`}
-                                >
-                                    {label}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="space-y-2">
-                        <h3 className="text-xs font-semibold tracking-wider text-muted uppercase">
-                            {t`Image sizing`}
-                        </h3>
-                        <div className="grid grid-cols-2 gap-2">
-                            <button
-                                type="button"
-                                onClick={() => updatePrefs({ scale: ReaderPageScaleMode.WIDTH })}
-                                className={`rounded-xl px-3 py-2 text-xs font-semibold ${
-                                    prefs.scale === ReaderPageScaleMode.WIDTH
-                                        ? 'bg-accent text-white'
-                                        : 'bg-surface-elevated text-muted hover:text-fg'
-                                }`}
-                            >
-                                {t`Fit width`}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => updatePrefs({ scale: ReaderPageScaleMode.ORIGINAL })}
-                                className={`rounded-xl px-3 py-2 text-xs font-semibold ${
-                                    prefs.scale === ReaderPageScaleMode.ORIGINAL
-                                        ? 'bg-accent text-white'
-                                        : 'bg-surface-elevated text-muted hover:text-fg'
-                                }`}
-                            >
-                                {t`Original width`}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </BottomSheet>
+            <ReaderSettingsSheet
+                open={settingsOpen}
+                onOpenChange={setSettingsOpen}
+                mangaId={numericMangaId}
+                resolvedMode={resolvedMode}
+            />
         </div>
     );
 }

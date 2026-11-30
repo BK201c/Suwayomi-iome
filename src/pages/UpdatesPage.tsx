@@ -42,17 +42,19 @@ export function UpdatesPage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar sticky top-0 z-20 flex h-13 items-center justify-between border-b border-border px-4 pt-[env(safe-area-inset-top)]">
-                <h1 className="text-lg font-bold tracking-tight text-fg">{t`Updates`}</h1>
-                <button
-                    type="button"
-                    onClick={triggerUpdate}
-                    disabled={updating}
-                    aria-label={t`Refresh`}
-                    className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg"
-                >
-                    <RefreshCw className={`h-5 w-5 ${updating ? 'animate-spin text-accent' : ''}`} />
-                </button>
+            <header className="frosted-bar sticky top-0 z-20 border-b border-border pt-[env(safe-area-inset-top,0px)]">
+                <div className="flex h-13 items-center justify-between px-4">
+                    <h1 className="text-lg font-bold tracking-tight text-fg">{t`Updates`}</h1>
+                    <button
+                        type="button"
+                        onClick={triggerUpdate}
+                        disabled={updating}
+                        aria-label={t`Refresh`}
+                        className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg"
+                    >
+                        <RefreshCw className={`h-5 w-5 ${updating ? 'animate-spin text-accent' : ''}`} />
+                    </button>
+                </div>
             </header>
 
             <div className="mx-auto max-w-4xl px-3 pt-3 sm:px-4">

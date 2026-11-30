@@ -23,45 +23,47 @@ export function DownloadsPage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar sticky top-0 z-20 flex h-13 items-center justify-between border-b border-border px-4 pt-[env(safe-area-inset-top)]">
-                <div className="flex items-baseline gap-2">
-                    <h1 className="text-lg font-bold tracking-tight text-fg">{t`Downloads`}</h1>
-                    <span className="text-xs font-medium text-muted">{queue.length}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                    {queue.length > 0 && (
-                        <>
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    isRunning
-                                        ? requestManager.stopDownloads()
-                                        : requestManager.startDownloads()
-                                }
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white"
-                            >
-                                {isRunning ? (
-                                    <>
-                                        <Pause className="h-3.5 w-3.5" />
-                                        {t`Pause`}
-                                    </>
-                                ) : (
-                                    <>
-                                        <Play className="h-3.5 w-3.5" />
-                                        {t`Resume`}
-                                    </>
-                                )}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => requestManager.clearDownloads()}
-                                aria-label="Clear queue"
-                                className="rounded-xl bg-surface-elevated p-2 text-muted hover:text-rose-400"
-                            >
-                                <Trash2 className="h-4 w-4" />
-                            </button>
-                        </>
-                    )}
+            <header className="frosted-bar sticky top-0 z-20 border-b border-border pt-[env(safe-area-inset-top,0px)]">
+                <div className="flex h-13 items-center justify-between px-4">
+                    <div className="flex items-baseline gap-2">
+                        <h1 className="text-lg font-bold tracking-tight text-fg">{t`Downloads`}</h1>
+                        <span className="text-xs font-medium text-muted">{queue.length}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                        {queue.length > 0 && (
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        isRunning
+                                            ? requestManager.stopDownloads()
+                                            : requestManager.startDownloads()
+                                    }
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white"
+                                >
+                                    {isRunning ? (
+                                        <>
+                                            <Pause className="h-3.5 w-3.5" />
+                                            {t`Pause`}
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Play className="h-3.5 w-3.5" />
+                                            {t`Resume`}
+                                        </>
+                                    )}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => requestManager.clearDownloads()}
+                                    aria-label="Clear queue"
+                                    className="rounded-xl bg-surface-elevated p-2 text-muted hover:text-rose-400"
+                                >
+                                    <Trash2 className="h-4 w-4" />
+                                </button>
+                            </>
+                        )}
+                    </div>
                 </div>
             </header>
 

@@ -36,16 +36,18 @@ export function SettingsPage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar sticky top-0 z-20 flex h-13 items-center gap-2 border-b border-border px-3 pt-[env(safe-area-inset-top)] sm:px-4">
-                <button
-                    type="button"
-                    onClick={() => navigate(-1)}
-                    aria-label={t`Back`}
-                    className="rounded-xl p-2 text-fg hover:bg-surface-hover"
-                >
-                    <ArrowLeft className="h-5 w-5" />
-                </button>
-                <h1 className="text-lg font-bold tracking-tight text-fg">{t`Settings`}</h1>
+            <header className="frosted-bar sticky top-0 z-20 border-b border-border pt-[env(safe-area-inset-top,0px)]">
+                <div className="flex h-13 items-center gap-2 px-3 sm:px-4">
+                    <button
+                        type="button"
+                        onClick={() => navigate(-1)}
+                        aria-label={t`Back`}
+                        className="rounded-xl p-2 text-fg hover:bg-surface-hover"
+                    >
+                        <ArrowLeft className="h-5 w-5" />
+                    </button>
+                    <h1 className="text-lg font-bold tracking-tight text-fg">{t`Settings`}</h1>
+                </div>
             </header>
 
             <main className="mx-auto max-w-2xl space-y-6 px-4 pt-4 pb-10">

@@ -204,39 +204,41 @@ export function MangaDetailsPage() {
     return (
         <div className="relative min-h-dvh pb-28">
             {/* Sticky frosted top bar */}
-            <header className="frosted-bar sticky top-0 z-20 flex h-13 items-center justify-between gap-2 border-b border-border/60 px-3 pt-[env(safe-area-inset-top)] sm:px-5">
-                <div className="flex min-w-0 items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={() => navigate(-1)}
-                        aria-label={t`Back`}
-                        className="rounded-xl p-2 text-fg hover:bg-surface-hover"
-                    >
-                        <ArrowLeft className="h-5 w-5" />
-                    </button>
-                    <h1 className="truncate text-sm font-semibold text-fg sm:text-base">{manga.title}</h1>
-                </div>
-                <div className="flex items-center gap-1">
-                    <button
-                        type="button"
-                        onClick={handleRefresh}
-                        disabled={isRefreshing}
-                        aria-label={t`Refresh`}
-                        className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg"
-                    >
-                        <RefreshCw className={`h-4.5 w-4.5 ${isRefreshing ? 'animate-spin text-accent' : ''}`} />
-                    </button>
-                    {manga.realUrl && (
-                        <a
-                            href={manga.realUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={t`Open source URL`}
+            <header className="frosted-bar sticky top-0 z-20 border-b border-border/60 pt-[env(safe-area-inset-top,0px)]">
+                <div className="flex h-13 items-center justify-between gap-2 px-3 sm:px-5">
+                    <div className="flex min-w-0 items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => navigate(-1)}
+                            aria-label={t`Back`}
+                            className="rounded-xl p-2 text-fg hover:bg-surface-hover"
+                        >
+                            <ArrowLeft className="h-5 w-5" />
+                        </button>
+                        <h1 className="truncate text-sm font-semibold text-fg sm:text-base">{manga.title}</h1>
+                    </div>
+                    <div className="flex items-center gap-1">
+                        <button
+                            type="button"
+                            onClick={handleRefresh}
+                            disabled={isRefreshing}
+                            aria-label={t`Refresh`}
                             className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg"
                         >
-                            <ExternalLink className="h-4.5 w-4.5" />
-                        </a>
-                    )}
+                            <RefreshCw className={`h-4.5 w-4.5 ${isRefreshing ? 'animate-spin text-accent' : ''}`} />
+                        </button>
+                        {manga.realUrl && (
+                            <a
+                                href={manga.realUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label={t`Open source URL`}
+                                className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg"
+                            >
+                                <ExternalLink className="h-4.5 w-4.5" />
+                            </a>
+                        )}
+                    </div>
                 </div>
             </header>
 

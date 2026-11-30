@@ -75,6 +75,7 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   accent-color: var(--accent);
+  scroll-padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
   scroll-padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
 }
 

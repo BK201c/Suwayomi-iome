@@ -7,13 +7,25 @@ interface BottomSheetProps {
     title?: string;
     children: ReactNode;
     snapPoints?: (number | string)[];
+    transparentOverlay?: boolean;
 }
 
-export function BottomSheet({ open, onOpenChange, title, children, snapPoints }: BottomSheetProps) {
+export function BottomSheet({
+    open,
+    onOpenChange,
+    title,
+    children,
+    snapPoints,
+    transparentOverlay = false,
+}: BottomSheetProps) {
     return (
         <Drawer.Root open={open} onOpenChange={onOpenChange} snapPoints={snapPoints} noBodyStyles>
             <Drawer.Portal>
-                <Drawer.Overlay className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs" />
+                <Drawer.Overlay
+                    className={`fixed inset-0 z-40 transition-colors duration-200 ${
+                        transparentOverlay ? 'bg-transparent' : 'bg-black/60 backdrop-blur-xs'
+                    }`}
+                />
                 <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] max-w-2xl flex-col rounded-t-3xl border-t border-border bg-surface text-fg shadow-2xl outline-none">
                     <div className="flex shrink-0 flex-col items-center pt-3 pb-2">
                         <div className="h-1 w-10 rounded-full bg-border" />
