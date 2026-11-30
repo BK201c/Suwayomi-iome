@@ -25,29 +25,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
+          cache: npm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: npm ci
 
       - name: Typecheck
-        run: pnpm run typecheck
+        run: npm run typecheck
 
       - name: Build WebUI
-        run: pnpm run build
+        run: npm run build
 
       - name: Package WebUI zip & md5
         run: |
-          pnpm run build-md5
+          npm run build-md5
           (cd build && zip -r ../suwayomi-iome-webui.zip .)
 
       - name: Upload WebUI artifact
