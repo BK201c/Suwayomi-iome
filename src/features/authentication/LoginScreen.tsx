@@ -95,7 +95,7 @@ export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
                                 autoComplete="username"
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
-                                className="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-sm text-fg outline-none focus:border-accent"
+                                className="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base text-fg outline-none focus:border-accent sm:text-sm"
                                 required
                             />
                         </div>
@@ -109,7 +109,7 @@ export function LoginScreen({ connectionError, onRetry }: LoginScreenProps) {
                                 autoComplete="current-password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-sm text-fg outline-none focus:border-accent"
+                                className="w-full rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-base text-fg outline-none focus:border-accent sm:text-sm"
                                 required
                             />
                         </div>

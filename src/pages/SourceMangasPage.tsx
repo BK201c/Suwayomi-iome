@@ -134,7 +134,7 @@ export function SourceMangasPage() {
                             value={searchInput}
                             onChange={(e) => setSearchInput(e.target.value)}
                             placeholder={t`Search this source...`}
-                            className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-muted"
+                            className="w-full bg-transparent text-base text-fg outline-none placeholder:text-muted sm:text-sm"
                         />
                         {searchInput && (
                             <button

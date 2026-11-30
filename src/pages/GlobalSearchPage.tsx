@@ -95,7 +95,7 @@ export function GlobalSearchPage() {
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder={t`Global search`}
-                            className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-muted"
+                            className="w-full bg-transparent text-base text-fg outline-none placeholder:text-muted sm:text-sm"
                         />
                     </div>
                     <button

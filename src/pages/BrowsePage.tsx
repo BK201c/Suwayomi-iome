@@ -152,7 +152,7 @@ export function BrowsePage() {
                                 setVisibleExtCount(EXT_PAGE_SIZE);
                             }}
                             placeholder={tab === 'sources' ? t`Filter sources...` : t`Filter extensions...`}
-                            className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-muted"
+                            className="w-full bg-transparent text-base text-fg outline-none placeholder:text-muted sm:text-sm"
                         />
                     </div>
                 </div>

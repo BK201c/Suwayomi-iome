@@ -117,7 +117,7 @@ export function SettingsPage() {
                                     const v = e.target.value;
                                     setGridColumns(v === 'auto' ? 'auto' : (Number(v) as 2 | 3 | 4 | 5 | 6));
                                 }}
-                                className="rounded-xl border border-border bg-surface-elevated px-2.5 py-1.5 text-xs font-medium text-fg"
+                                className="rounded-xl border border-border bg-surface-elevated px-2.5 py-1.5 text-base font-medium text-fg sm:text-xs"
                             >
                                 <option value="auto">{t`Auto`}</option>
                                 {[2, 3, 4, 5, 6].map((n) => (

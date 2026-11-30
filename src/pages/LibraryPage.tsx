@@ -206,7 +206,7 @@ export function LibraryPage() {
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder={t`Search`}
-                                className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-muted"
+                                className="w-full bg-transparent text-base text-fg outline-none placeholder:text-muted sm:text-sm"
                             />
                             <button
                                 type="button"
