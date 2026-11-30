@@ -6,7 +6,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import { d } from 'koration';
+import dayjs from 'dayjs';
 import { coerceIn } from '@/lib/HelperFunctions.ts';
 
 type Direction = 'X' | 'Y';
@@ -36,7 +36,7 @@ class PointerDeviceUtilClass {
 
         setInterval(() => {
             this.determineIsTrackPadLike();
-        }, d(5).seconds.inWholeMilliseconds);
+        }, dayjs.duration(5, 'seconds').asMilliseconds());
     }
 
     private record(event: WheelEvent): void {
@@ -94,7 +94,7 @@ class PointerDeviceUtilClass {
     }
 
     private determineIsTrackPadLike(): void {
-        const finalTimespan = d(15).seconds.inWholeMilliseconds;
+        const finalTimespan = dayjs.duration(15, 'seconds').asMilliseconds();
 
         const now = Date.now();
         const oldestRecordTimestamp = this.getOldestRecordTimestamp();
@@ -117,7 +117,7 @@ class PointerDeviceUtilClass {
     }
 
     private hasSimultaneousDeltaOccurrences(timespan: number, now: number): boolean {
-        const threshold = d(timespan).milliseconds.asWholeSeconds.div(2).inWholeSeconds;
+        const threshold = Math.floor(Math.floor(dayjs.duration(timespan, 'milliseconds').asSeconds()) / 2);
         const indexOfLastValidOccurrence = this.getIndexOfLastValidRecord(
             this.data.simultaneousDeltaOccurrences,
             timespan,

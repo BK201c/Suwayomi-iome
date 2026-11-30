@@ -20,7 +20,7 @@ import { CombinedGraphQLErrors, Observable } from '@apollo/client/core';
 import { useMutation, useQuery, useSubscription } from '@apollo/client/react';
 import type { Reference } from '@apollo/client/utilities';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { d } from 'koration';
+import dayjs from 'dayjs';
 import type { IRestClient } from '@/lib/requests/client/RestClient.ts';
 import { RestClient } from '@/lib/requests/client/RestClient.ts';
 import { GraphQLClient } from '@/lib/requests/client/GraphQLClient.ts';
@@ -618,7 +618,7 @@ export class RequestManager {
         const isFirstPage = pageToRevalidate === 1;
         const isTtlReached =
             Date.now() - (this.cache.getFetchTimestampFor(cacheResultsKey, getVariablesFor(pageToRevalidate)) ?? 0) >=
-            d(5).minutes.inWholeMilliseconds;
+            dayjs.duration(5, 'minutes').asMilliseconds();
 
         if (isFirstPage && !isTtlReached && !SPECIAL_ED_SOURCES.REVALIDATION_SKIP_TTL.includes(sourceId)) {
             return;
@@ -1716,7 +1716,7 @@ export class RequestManager {
             this.cache.getResponseFor<typeof result>(
                 EXTENSION_LIST_CACHE_KEY,
                 undefined,
-                d(1).minutes.inWholeMilliseconds,
+                dayjs.duration(1, 'minutes').asMilliseconds(),
             );
 
         const cachedResult = getCachedResult();

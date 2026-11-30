@@ -13,7 +13,6 @@ import { AuthManager } from '@/features/authentication/AuthManager.ts';
 import { getServerBaseUrl, trySilentAutoLogin } from '@/features/authentication/AuthService.ts';
 import type { AbortableApolloMutationResponse } from '@/lib/requests/RequestManager.ts';
 import { ControlledPromise } from '@/lib/ControlledPromise.ts';
-import { d } from 'koration';
 import dayjs from 'dayjs';
 
 interface QueuedRequest {
@@ -196,12 +195,12 @@ export abstract class BaseClient<Client, ClientConfig, Fetcher> {
 
     private convertRetryAfter(retryAfter: string | null | undefined): number {
         if (retryAfter == null) {
-            return d(1).minutes.inWholeMilliseconds;
+            return dayjs.duration(1, 'minutes').asMilliseconds();
         }
 
         const seconds = parseInt(retryAfter, 10);
         if (!Number.isNaN(seconds)) {
-            return d(seconds).seconds.inWholeMilliseconds;
+            return dayjs.duration(seconds, 'seconds').asMilliseconds();
         }
 
         const date = new Date(retryAfter);

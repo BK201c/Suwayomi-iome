@@ -1,10 +1,11 @@
 import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react-swc';
-import { d } from 'koration';
 import { defineConfig, loadEnv } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import type { RuntimeCaching } from 'workbox-build';
+
+const daysToSeconds = (days: number): number => days * 24 * 60 * 60;
 
 const createCacheFirstRuntimeCache = (
   cache: Omit<RuntimeCaching, 'handler'>,
@@ -79,7 +80,7 @@ export default defineConfig(({ command, mode }) => {
             options: {
               cacheName: 'image-cache-chapter-pages',
               expiration: {
-                maxAgeSeconds: d(1).days.inWholeSeconds,
+                maxAgeSeconds: daysToSeconds(1),
                 maxEntries: 2500,
               },
             },
@@ -90,7 +91,7 @@ export default defineConfig(({ command, mode }) => {
             options: {
               cacheName: 'image-cache-manga-thumbnails',
               expiration: {
-                maxAgeSeconds: d(1).days.inWholeSeconds,
+                maxAgeSeconds: daysToSeconds(1),
                 maxEntries: 5000,
               },
             },
@@ -100,7 +101,7 @@ export default defineConfig(({ command, mode }) => {
             options: {
               cacheName: 'image-cache-extension-icons',
               expiration: {
-                maxAgeSeconds: d(365).days.inWholeSeconds,
+                maxAgeSeconds: daysToSeconds(365),
                 maxEntries: 300,
               },
             },
@@ -110,7 +111,7 @@ export default defineConfig(({ command, mode }) => {
             options: {
               cacheName: 'image-cache-other',
               expiration: {
-                maxAgeSeconds: d(4).days.inWholeSeconds,
+                maxAgeSeconds: daysToSeconds(4),
                 maxEntries: 500,
               },
             },

@@ -17,7 +17,7 @@ import type { Client } from 'graphql-ws';
 import { createClient } from 'graphql-ws';
 import { getMainDefinition } from '@apollo/client/utilities';
 import { RemoveTypenameFromVariablesLink } from '@apollo/client/link/remove-typename';
-import { d } from 'koration';
+import dayjs from 'dayjs';
 import { useEffect, useId } from 'react';
 import type { GraphQLFormattedError } from 'graphql';
 import { BaseClient } from '@/lib/requests/client/BaseClient.ts';
@@ -424,7 +424,7 @@ export class GraphQLClient extends BaseClient<ApolloClient, ApolloClient.Options
     }
 
     private createWSClient(lazy: boolean = true): void {
-        const heartbeatInterval = d(20).seconds.inWholeMilliseconds;
+        const heartbeatInterval = dayjs.duration(20, 'seconds').asMilliseconds();
 
         this.wsClient = createClient({
             lazy,
@@ -433,7 +433,7 @@ export class GraphQLClient extends BaseClient<ApolloClient, ApolloClient.Options
             retryAttempts: Number.MAX_SAFE_INTEGER,
             shouldRetry: () => true,
             retryWait: async (retries) => {
-                const delay = Math.min(d(1).seconds.inWholeMilliseconds * 2 ** retries, heartbeatInterval);
+                const delay = Math.min(dayjs.duration(1, 'seconds').asMilliseconds() * 2 ** retries, heartbeatInterval);
 
                 return new Promise((resolve) => {
                     setTimeout(resolve, delay);
@@ -500,14 +500,14 @@ export class GraphQLClient extends BaseClient<ApolloClient, ApolloClient.Options
             }
 
             const hasForcedReconnectionFailed =
-                Date.now() - forcedReconnectionTimestamp > d(15).seconds.inWholeMilliseconds;
+                Date.now() - forcedReconnectionTimestamp > dayjs.duration(15, 'seconds').asMilliseconds();
             if (!hasForcedReconnectionFailed) {
                 return;
             }
 
             clearInterval(this.wsClientAliveCheckInterval);
             this.resetWsClient(true);
-        }, d(5).seconds.inWholeMilliseconds);
+        }, dayjs.duration(5, 'seconds').asMilliseconds());
     }
 
     protected createClient(createWsClientLazily?: boolean) {

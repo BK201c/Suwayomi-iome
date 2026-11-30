@@ -8,7 +8,8 @@
 
 import type { MessageDescriptor } from '@/i18n/index.ts';
 import { msg } from '@/i18n/index.ts';
-import { d } from 'koration';
+import dayjs from 'dayjs';
+import duration from 'dayjs/plugin/duration';
 import { DEFAULT_DEVICE } from '@/features/device/services/Device.ts';
 import { DEFAULT_SORT_SETTINGS } from '@/features/migration/Migration.constants.ts';
 import type {
@@ -195,10 +196,12 @@ export const WEB_UI_INTERFACE_SELECT_VALUES: SelectSettingValue<WebUiInterface>[
     (webUIInterface) => [webUIInterface, WEB_UI_INTERFACE_TO_TRANSLATIONS[webUIInterface]],
 );
 
+dayjs.extend(duration);
+
 export const GLOBAL_UPDATE_INTERVAL = {
-    default: d(12).hours.inWholeHours,
-    min: d(6).hours.inWholeHours,
-    max: d(1).months.inWholeHours,
+    default: 12,
+    min: 6,
+    max: Math.floor(dayjs.duration(1, 'months').asHours()),
 };
 
 export const GLOBAL_UPDATE_SKIP_ENTRIES_TO_TRANSLATION: {
@@ -210,21 +213,21 @@ export const GLOBAL_UPDATE_SKIP_ENTRIES_TO_TRANSLATION: {
 };
 
 export const WEB_UI_UPDATE_INTERVAL = {
-    default: d(23).hours.inWholeHours,
-    min: d(1).hours.inWholeHours,
-    max: d(23).hours.inWholeHours,
+    default: 23,
+    min: 1,
+    max: 23,
 };
 
 export const JWT_ACCESS_TOKEN_EXPIRY = {
-    default: d(5).minutes.inWholeMinutes,
-    min: d(1).minutes.inWholeMinutes,
-    max: d(4).hours.inWholeMinutes,
+    default: 5,
+    min: 1,
+    max: Math.floor(dayjs.duration(4, 'hours').asMinutes()),
 };
 
 export const JWT_REFRESH_TOKEN_EXPIRY = {
-    default: d(60).days.inWholeDays,
-    min: d(1).days.inWholeDays,
-    max: d(1).years.inWholeDays,
+    default: 60,
+    min: 1,
+    max: Math.floor(dayjs.duration(1, 'years').asDays()),
 };
 
 export const KOREADER_SYNC_PERCENTAGE_TOLERANCE = {
@@ -279,14 +282,14 @@ export const IMAGE_PROCESSING_COMPRESSION = {
     step: 0.01,
 };
 export const IMAGE_PROCESSING_CALL_TIMEOUT = {
-    min: d(10).seconds.inWholeSeconds,
-    max: d(10).minutes.inWholeSeconds,
-    step: d(10).seconds.inWholeSeconds,
+    min: 10,
+    max: Math.floor(dayjs.duration(10, 'minutes').asSeconds()),
+    step: 10,
 };
 export const IMAGE_PROCESSING_CONNECT_TIMEOUT = {
-    min: d(10).seconds.inWholeSeconds,
-    max: d(10).minutes.inWholeSeconds,
-    step: d(10).seconds.inWholeSeconds,
+    min: 10,
+    max: Math.floor(dayjs.duration(10, 'minutes').asSeconds()),
+    step: 10,
 };
 
 const IMAGE_PROCESSING_TARGET_MODES = Object.values(ImageProcessingTargetMode);
@@ -327,32 +330,32 @@ export const IMAGE_PROCESSING_TYPE_TO_SETTING: Record<
 };
 
 const SYNC_INTERVAL_TO_TRANSLATION: Record<string, SelectSettingValueDisplayInfo> = {
-    [d(0).seconds.asWholeMinutes.toISOString()]: {
+    [dayjs.duration(0, 'seconds').toISOString()]: {
         text: msg`Disabled`,
     },
-    [d(30).minutes.asWholeMinutes.toISOString()]: {
+    [dayjs.duration(30, 'minutes').toISOString()]: {
         text: msg`Every 30 minutes`,
     },
-    [d(1).hours.asWholeMinutes.toISOString()]: {
+    [dayjs.duration(1, 'hours').toISOString()]: {
         text: msg`Every hour`,
     },
-    [d(3).hours.asWholeMinutes.toISOString()]: {
+    [dayjs.duration(3, 'hours').toISOString()]: {
         text: msg`Every 3 hours`,
     },
-    [d(6).hours.asWholeMinutes.toISOString()]: {
+    [dayjs.duration(6, 'hours').toISOString()]: {
         text: msg`Every 6 hours`,
     },
-    [d(12).hours.asWholeMinutes.toISOString()]: {
+    [dayjs.duration(12, 'hours').toISOString()]: {
         text: msg`Every 12 hours`,
     },
-    [d(1).days.asWholeMinutes.toISOString()]: {
+    [dayjs.duration(1, 'days').toISOString()]: {
         text: msg`Daily`,
     },
-    [d(7).days.asWholeMinutes.toISOString()]: {
+    [dayjs.duration(7, 'days').toISOString()]: {
         text: msg`Weekly`,
     },
 };
-export const SYNC_INTERVAL_CUSTOM_VALUE = d(10).days.asWholeMinutes.toISOString();
+export const SYNC_INTERVAL_CUSTOM_VALUE = dayjs.duration(10, 'days').toISOString();
 export const SYNC_INTERVAL_VALUES = Object.keys(SYNC_INTERVAL_TO_TRANSLATION);
 export const SYNC_INTERVAL_SELECT_VALUES: SelectSettingValue<string>[] = SYNC_INTERVAL_VALUES.map((value) => [
     value,

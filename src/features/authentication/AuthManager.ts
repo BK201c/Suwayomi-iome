@@ -12,7 +12,7 @@ import { assertIsDefined } from '@/base/Asserts.ts';
 import type { DecodedJwt, SavedCredentials, TokenPayload } from '@/features/authentication/Auth.types.ts';
 import { AuthMode } from '@/lib/graphql/generated/graphql-base.types.ts';
 import { epochToDate } from '@/base/utils/DateHelper.ts';
-import { d } from 'koration';
+import dayjs from 'dayjs';
 import { getUniqueId } from '@/lib/HelperFunctions.ts';
 
 export class AuthManager {
@@ -174,7 +174,8 @@ export class AuthManager {
 
     static isAccessTokenExpired(): boolean {
         return (
-            Date.now() >= (AuthManager.accessToken?.expireTimestamp ?? Date.now()) - d(30).seconds.inWholeMilliseconds
+            Date.now() >=
+            (AuthManager.accessToken?.expireTimestamp ?? Date.now()) - dayjs.duration(30, 'seconds').asMilliseconds()
         );
     }
 
