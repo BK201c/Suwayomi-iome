@@ -19,6 +19,7 @@ import type {
 import { MangaOrderBy, SortOrder } from '@/lib/graphql/generated/graphql-base.types.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { AuthenticatedImage } from '@/components/ui/AuthenticatedImage.tsx';
+import { PageHeader } from '@/components/layout/PageHeader.tsx';
 import { useAuthenticatedImage } from '@/hooks/useAuthenticatedImage.ts';
 import { MangaCoverCard } from '@/components/manga/MangaCoverCard.tsx';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
@@ -41,7 +42,7 @@ function SectionHeader({
     return (
         <div className="mb-2.5 flex items-center justify-between px-1">
             <div className="flex items-center gap-2">
-                <span className="glass-pill flex h-7 w-7 items-center justify-center rounded-full text-accent">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-surface-elevated/85 text-accent backdrop-blur-md">
                     <Icon className="h-3.5 w-3.5" />
                 </span>
                 <h2 className="text-sm font-bold tracking-tight text-fg sm:text-base">{title}</h2>
@@ -147,45 +148,43 @@ export function HomePage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
-                <div className="flex h-13 items-center justify-between gap-2 px-4">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                        <img
-                            src="./favicon.svg"
-                            alt="iome"
-                            className="h-7 w-7 shrink-0 rounded-lg shadow-xs md:hidden"
-                        />
-                        <h1 className="truncate text-lg font-bold tracking-tight text-fg">{t`Home`}</h1>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                        <Link
-                            to={AppRoutes.sources.children.searchAll.path()}
-                            aria-label={t`Global search`}
-                            className="glass-pill flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:text-fg"
-                        >
-                            <Search className="h-4 w-4" />
-                        </Link>
-                        <button
-                            type="button"
-                            onClick={handleRefreshLibrary}
-                            disabled={updating}
-                            aria-label={t`Refresh`}
-                            className="glass-pill flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:text-fg disabled:opacity-50"
-                        >
-                            <RefreshCw className={`h-4 w-4 ${updating ? 'animate-spin text-accent' : ''}`} />
-                        </button>
-                    </div>
+            <PageHeader>
+                <div className="flex min-w-0 items-center gap-2.5">
+                    <img
+                        src="./favicon.svg"
+                        alt="iome"
+                        className="h-7 w-7 shrink-0 rounded-lg shadow-xs md:hidden"
+                    />
+                    <h1 className="truncate text-lg font-bold tracking-tight text-fg">{t`Home`}</h1>
                 </div>
-            </header>
+                <div className="flex items-center gap-1.5">
+                    <Link
+                        to={AppRoutes.sources.children.searchAll.path()}
+                        aria-label={t`Global search`}
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated/85 text-muted backdrop-blur-md transition-colors hover:text-fg"
+                    >
+                        <Search className="h-4 w-4" />
+                    </Link>
+                    <button
+                        type="button"
+                        onClick={handleRefreshLibrary}
+                        disabled={updating}
+                        aria-label={t`Refresh`}
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated/85 text-muted backdrop-blur-md transition-colors hover:text-fg disabled:opacity-50"
+                    >
+                        <RefreshCw className={`h-4 w-4 ${updating ? 'animate-spin text-accent' : ''}`} />
+                    </button>
+                </div>
+            </PageHeader>
 
-            <div className="mx-auto max-w-5xl space-y-6 px-3 pt-4 pb-6 sm:px-4">
+            <div className="mx-auto max-w-5xl space-y-6 px-3 pt-2 pb-6 sm:px-4">
                 {initialLoading ? (
                     <LoadingPlaceholder label={t`Loading...`} />
                 ) : (
                     <>
                         {/* Hero Continue Reading spotlight */}
                         {heroChapter ? (
-                            <section className="glass-card relative overflow-hidden rounded-3xl p-4 sm:p-5">
+                            <section className="relative overflow-hidden rounded-3xl border border-border bg-surface/75 p-4 shadow-sm backdrop-blur-xl sm:p-5">
                                 {heroBackdrop && (
                                     <div
                                         aria-hidden="true"
@@ -212,7 +211,7 @@ export function HomePage() {
                                         />
                                     </Link>
                                     <div className="min-w-0 flex-1 space-y-1.5">
-                                        <span className="glass-pill inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-accent">
+                                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-elevated/85 px-2.5 py-0.5 text-[11px] font-semibold text-accent backdrop-blur-md">
                                             <BookOpen className="h-3 w-3" />
                                             {t`Continue reading`}
                                         </span>
@@ -232,7 +231,7 @@ export function HomePage() {
                                             </Link>
                                             <Link
                                                 to={AppRoutes.manga.path(heroChapter.mangaId)}
-                                                className="glass-pill inline-flex min-h-[38px] items-center rounded-full px-3.5 py-1.5 text-xs font-semibold text-fg transition-colors hover:bg-surface-hover"
+                                                className="inline-flex min-h-[38px] items-center rounded-full border border-border bg-surface-elevated/85 px-3.5 py-1.5 text-xs font-semibold text-fg backdrop-blur-md transition-colors hover:bg-surface-hover"
                                             >
                                                 {t`Details`}
                                             </Link>
@@ -241,7 +240,7 @@ export function HomePage() {
                                 </div>
                             </section>
                         ) : (
-                            <section className="glass-card flex flex-col items-start justify-between gap-3 rounded-3xl p-5 sm:flex-row sm:items-center">
+                            <section className="flex flex-col items-start justify-between gap-3 rounded-3xl border border-border bg-surface/75 p-5 shadow-sm backdrop-blur-xl sm:flex-row sm:items-center">
                                 <div className="space-y-1">
                                     <h2 className="text-base font-bold text-fg">{t`Ready to read`}</h2>
                                     <p className="text-xs text-muted">
@@ -266,7 +265,7 @@ export function HomePage() {
                                 actionLabel={t`See all`}
                             />
                             {recentItems.length === 0 ? (
-                                <div className="glass-card rounded-3xl px-4 py-6 text-center text-xs text-muted">
+                                <div className="rounded-3xl border border-border bg-surface/75 px-4 py-6 text-center text-xs text-muted shadow-sm backdrop-blur-xl">
                                     {t`No reading history yet.`}
                                 </div>
                             ) : (
@@ -275,7 +274,7 @@ export function HomePage() {
                                         <Link
                                             key={ch.id}
                                             to={AppRoutes.reader.path(ch.mangaId, ch.sourceOrder)}
-                                            className="glass-card group relative w-32 shrink-0 overflow-hidden rounded-2xl p-2 transition-transform active:scale-[0.98] sm:w-36"
+                                            className="group relative w-32 shrink-0 overflow-hidden rounded-2xl border border-border bg-surface/75 p-2 shadow-sm backdrop-blur-xl transition-transform active:scale-[0.98] sm:w-36"
                                         >
                                             <div className="relative overflow-hidden rounded-xl">
                                                 <AuthenticatedImage
@@ -312,7 +311,7 @@ export function HomePage() {
                                 actionLabel={t`See all`}
                             />
                             {favoriteMangas.length === 0 ? (
-                                <div className="glass-card rounded-3xl px-4 py-6 text-center text-xs text-muted">
+                                <div className="rounded-3xl border border-border bg-surface/75 px-4 py-6 text-center text-xs text-muted shadow-sm backdrop-blur-xl">
                                     {t`Add manga from Browse to start building your collection.`}
                                 </div>
                             ) : (
@@ -335,11 +334,11 @@ export function HomePage() {
                                 actionLabel={t`See all`}
                             />
                             {recentUpdatedMangas.length === 0 ? (
-                                <div className="glass-card rounded-3xl px-4 py-6 text-center text-xs text-muted">
+                                <div className="rounded-3xl border border-border bg-surface/75 px-4 py-6 text-center text-xs text-muted shadow-sm backdrop-blur-xl">
                                     {t`No recent chapter updates.`}
                                 </div>
                             ) : (
-                                <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
+                                <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
                                     {recentUpdatedMangas.map((item) => {
                                         const dateLabel = getDateString(
                                             epochToDate(Number(item.latestChapter.fetchedAt)),

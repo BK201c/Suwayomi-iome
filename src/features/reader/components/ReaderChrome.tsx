@@ -201,14 +201,15 @@ export function ReaderChrome({
                 </div>
             )}
 
-            {/* Top Chrome: ReaderTopBar + collapsible ReaderUtilsBar */}
+            {/* Top Chrome: floating ReaderTopBar + collapsible ReaderUtilsBar */}
             <header
-                className={`frosted-bar safe-top-bar isolate fixed inset-x-0 top-0 z-30 text-fg transition-[transform,opacity] duration-200 ease-out ${
+                className={`pointer-events-none fixed inset-x-0 top-0 z-30 px-3 pt-[calc(0.5rem+env(safe-area-inset-top,0px)+min(env(safe-area-inset-top,0px),0.25rem))] text-fg transition-[transform,opacity] duration-200 ease-out sm:px-4 ${
                     effectiveVisible
                         ? 'translate-y-0 opacity-100'
-                        : 'pointer-events-none -translate-y-full opacity-0'
+                        : '-translate-y-full opacity-0'
                 }`}
             >
+                <div className="pointer-events-auto mx-auto max-w-2xl rounded-[26px] border border-border bg-surface/85 shadow-xl backdrop-blur-2xl backdrop-saturate-150">
                 <div className="relative z-10 flex h-13 items-center justify-between gap-1 px-1.5 sm:px-3">
                     <button
                         type="button"
@@ -366,6 +367,7 @@ export function ReaderChrome({
                         <ChevronDown className="h-4 w-4" />
                     )}
                 </button>
+                </div>
             </header>
 
             {/* Vertical Side Seekbar (fades only to avoid fighting seek gestures) */}
@@ -377,8 +379,8 @@ export function ReaderChrome({
                             : 'right-[calc(0.5rem+env(safe-area-inset-right))]'
                     } ${
                         utilsExpanded
-                            ? 'top-[calc(7.5rem+env(safe-area-inset-top,0px)+min(env(safe-area-inset-top,0px),0.75rem))]'
-                            : 'top-[calc(5.25rem+env(safe-area-inset-top,0px)+min(env(safe-area-inset-top,0px),0.75rem))]'
+                            ? 'top-[calc(8rem+env(safe-area-inset-top,0px)+min(env(safe-area-inset-top,0px),0.25rem))]'
+                            : 'top-[calc(5.75rem+env(safe-area-inset-top,0px)+min(env(safe-area-inset-top,0px),0.25rem))]'
                     } bottom-[calc(4.75rem+env(safe-area-inset-bottom))] ${
                         effectiveVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
                     }`}
@@ -388,7 +390,7 @@ export function ReaderChrome({
                         disabled={!hasPrevChapter}
                         onClick={onPreviousChapter}
                         aria-label={t`Previous Chapter`}
-                        className="frosted-bar flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border/70 text-fg shadow-lg hover:bg-surface-hover disabled:opacity-35"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface/80 text-fg shadow-lg backdrop-blur-2xl backdrop-saturate-150 hover:bg-surface-hover disabled:opacity-35"
                     >
                         <ChevronUp className="h-5 w-5" />
                     </button>
@@ -406,7 +408,7 @@ export function ReaderChrome({
                         disabled={!hasNextChapter}
                         onClick={onNextChapter}
                         aria-label={t`Next Chapter`}
-                        className="frosted-bar flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border/70 text-fg shadow-lg hover:bg-surface-hover disabled:opacity-35"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface/80 text-fg shadow-lg backdrop-blur-2xl backdrop-saturate-150 hover:bg-surface-hover disabled:opacity-35"
                     >
                         <ChevronDown className="h-5 w-5" />
                     </button>
@@ -428,7 +430,7 @@ export function ReaderChrome({
                             disabled={leadingChapterDisabled}
                             onClick={leadingChapterAction}
                             aria-label={isRtl ? t`Next Chapter` : t`Previous Chapter`}
-                            className="frosted-bar flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border/70 text-fg shadow-lg hover:bg-surface-hover disabled:opacity-35"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface/80 text-fg shadow-lg backdrop-blur-2xl backdrop-saturate-150 hover:bg-surface-hover disabled:opacity-35"
                         >
                             <ChevronLeft className="h-5 w-5" />
                         </button>
@@ -446,14 +448,14 @@ export function ReaderChrome({
                             disabled={trailingChapterDisabled}
                             onClick={trailingChapterAction}
                             aria-label={isRtl ? t`Previous Chapter` : t`Next Chapter`}
-                            className="frosted-bar flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border/70 text-fg shadow-lg hover:bg-surface-hover disabled:opacity-35"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface/80 text-fg shadow-lg backdrop-blur-2xl backdrop-saturate-150 hover:bg-surface-hover disabled:opacity-35"
                         >
                             <ChevronRight className="h-5 w-5" />
                         </button>
                     </div>
                 )}
 
-                <div className="frosted-bar border-t border-border/60 px-3 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-fg">
+                <div className="border-t border-border bg-surface/85 px-3 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-fg backdrop-blur-2xl backdrop-saturate-150">
                     <div className="mx-auto flex max-w-xl items-center justify-evenly gap-1">
                         <button
                             type="button"

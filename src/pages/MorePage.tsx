@@ -18,6 +18,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
+import { PageHeader } from '@/components/layout/PageHeader.tsx';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { Notifications } from '@/base/notification/Notifications.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
@@ -246,13 +247,11 @@ export function MorePage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
-                <div className="flex h-13 items-center px-4">
-                    <h1 className="text-lg font-bold tracking-tight text-fg">{t`More`}</h1>
-                </div>
-            </header>
+            <PageHeader maxWidthClass="max-w-2xl">
+                <h1 className="text-lg font-bold tracking-tight text-fg">{t`More`}</h1>
+            </PageHeader>
 
-            <div className="mx-auto max-w-2xl space-y-6 px-4 pt-4 pb-8">
+            <div className="mx-auto max-w-2xl space-y-6 px-4 pt-2 pb-8">
                 {/* Browse & Downloads quick entries */}
                 <div className="grid grid-cols-2 gap-3">
                     {featureCards.map((item) => {
@@ -261,9 +260,9 @@ export function MorePage() {
                             <Link
                                 key={item.to}
                                 to={item.to}
-                                className="glass-card flex items-center gap-3 rounded-3xl p-4 transition-transform active:scale-[0.98]"
+                                className="flex items-center gap-3 rounded-3xl border border-border bg-surface/75 p-4 shadow-sm backdrop-blur-xl transition-transform active:scale-[0.98]"
                             >
-                                <span className="glass-pill flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-accent-soft text-accent backdrop-blur-md">
                                     <Icon className="h-5 w-5" />
                                 </span>
                                 <div className="min-w-0 flex-1">
@@ -283,7 +282,7 @@ export function MorePage() {
                 </div>
 
                 {/* Discovery & History */}
-                <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
+                <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
                     {primaryLinks.map((item) => {
                         const Icon = item.icon;
                         return (
@@ -308,7 +307,7 @@ export function MorePage() {
                         <Settings className="h-3.5 w-3.5 text-accent" />
                         <span>{t`Server Management`}</span>
                     </div>
-                    <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
+                    <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
                         {managementLinks.map((item) => {
                             const Icon = item.icon;
                             return (
@@ -334,7 +333,7 @@ export function MorePage() {
                         <Server className="h-3.5 w-3.5 text-accent" />
                         <span>{t`Server Actions`}</span>
                     </div>
-                    <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
+                    <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
                         <button
                             type="button"
                             onClick={handleGlobalUpdate}
@@ -366,7 +365,7 @@ export function MorePage() {
                 </section>
 
                 {/* WebUI Self-Update */}
-                <div className="glass-card space-y-3 rounded-3xl p-4">
+                <div className="space-y-3 rounded-3xl border border-border bg-surface/75 p-4 shadow-sm backdrop-blur-xl">
                     <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted uppercase">
                             <RefreshCw className="h-3.5 w-3.5 text-accent" />
@@ -446,7 +445,7 @@ export function MorePage() {
 
                 {/* Server Info & Updates */}
                 {about && (
-                    <div className="glass-card space-y-3 rounded-3xl p-4">
+                    <div className="space-y-3 rounded-3xl border border-border bg-surface/75 p-4 shadow-sm backdrop-blur-xl">
                         <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted uppercase">
                             <Info className="h-3.5 w-3.5 text-accent" />
                             <span>{t`Server Info`}</span>

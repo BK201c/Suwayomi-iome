@@ -34,6 +34,7 @@ import { useManageMangaLibraryState } from '@/features/manga/hooks/useManageMang
 import { AwaitableComponent, Confirmation } from '@/base/AppAwaitableComponent.ts';
 import { CategorySelect } from '@/features/category/components/CategorySelect.tsx';
 import { AuthenticatedImage } from '@/components/ui/AuthenticatedImage.tsx';
+import { PageHeader } from '@/components/layout/PageHeader.tsx';
 import { useAuthenticatedImage } from '@/hooks/useAuthenticatedImage.ts';
 import { BottomSheet } from '@/components/ui/BottomSheet.tsx';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
@@ -318,44 +319,41 @@ export function MangaDetailsPage() {
 
     return (
         <div className="relative min-h-dvh pb-28">
-            {/* Sticky frosted Liquid Glass top bar */}
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
-                <div className="flex h-13 items-center justify-between gap-2 px-3 sm:px-5">
-                    <div className="flex min-w-0 items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={() => navigate(-1)}
-                            aria-label={t`Back`}
-                            className="rounded-xl p-2 text-fg hover:bg-surface-hover"
-                        >
-                            <ArrowLeft className="h-5 w-5" />
-                        </button>
-                        <h1 className="truncate text-sm font-semibold text-fg sm:text-base">{manga.title}</h1>
-                    </div>
-                    <div className="flex items-center gap-1">
-                        <button
-                            type="button"
-                            onClick={handleRefresh}
-                            disabled={isRefreshing}
-                            aria-label={t`Refresh`}
-                            className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg"
-                        >
-                            <RefreshCw className={`h-4.5 w-4.5 ${isRefreshing ? 'animate-spin text-accent' : ''}`} />
-                        </button>
-                        {manga.realUrl && (
-                            <a
-                                href={manga.realUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                aria-label={t`Open source URL`}
-                                className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg"
-                            >
-                                <ExternalLink className="h-4.5 w-4.5" />
-                            </a>
-                        )}
-                    </div>
+            <PageHeader>
+                <div className="flex min-w-0 items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => navigate(-1)}
+                        aria-label={t`Back`}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-fg hover:bg-surface-hover"
+                    >
+                        <ArrowLeft className="h-5 w-5" />
+                    </button>
+                    <h1 className="truncate text-sm font-semibold text-fg sm:text-base">{manga.title}</h1>
                 </div>
-            </header>
+                <div className="flex shrink-0 items-center gap-1">
+                    <button
+                        type="button"
+                        onClick={handleRefresh}
+                        disabled={isRefreshing}
+                        aria-label={t`Refresh`}
+                        className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-surface-hover hover:text-fg"
+                    >
+                        <RefreshCw className={`h-4.5 w-4.5 ${isRefreshing ? 'animate-spin text-accent' : ''}`} />
+                    </button>
+                    {manga.realUrl && (
+                        <a
+                            href={manga.realUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={t`Open source URL`}
+                            className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-surface-hover hover:text-fg"
+                        >
+                            <ExternalLink className="h-4.5 w-4.5" />
+                        </a>
+                    )}
+                </div>
+            </PageHeader>
 
             <main>
                 {/* Tsumiru-style blurred artwork hero */}
@@ -545,7 +543,7 @@ export function MangaDetailsPage() {
                     {chaptersLoading && !visibleChapters.length ? (
                         <LoadingPlaceholder label={t`Loading chapters...`} />
                     ) : (
-                        <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
+                        <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
                             {visibleChapters.map((ch) => {
                                 const selected = selectMode && selectedChapterIds.has(ch.id);
                                 const chapterSummary = (
@@ -659,7 +657,7 @@ export function MangaDetailsPage() {
 
             {/* Floating batch action bar */}
             {selectMode && selectedChapters.length > 0 && (
-                <div className="liquid-dock fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-[24px] px-3.5 py-2.5 md:bottom-5">
+                <div className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-[24px] border border-border bg-surface/85 px-3.5 py-2.5 shadow-xl backdrop-blur-2xl backdrop-saturate-150 md:bottom-5">
                     <div className="flex min-w-0 items-center gap-2">
                         <button
                             type="button"

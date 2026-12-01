@@ -26,7 +26,7 @@ export function BottomSheet({
                         transparentOverlay ? 'bg-transparent' : 'bg-black/60 backdrop-blur-xs'
                     }`}
                 />
-                <Drawer.Content className="liquid-dock fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] max-w-2xl flex-col rounded-t-[30px] border-b-0 text-fg outline-none">
+                <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] max-w-2xl flex-col rounded-t-[30px] border border-b-0 border-border bg-surface/90 text-fg shadow-2xl backdrop-blur-2xl backdrop-saturate-150 outline-none">
                     <div className="flex shrink-0 flex-col items-center pt-3 pb-2">
                         <div className="h-1 w-10 rounded-full bg-border" />
                         {title && (

@@ -10,6 +10,7 @@ import type {
     MangaBaseFieldsFragment,
 } from '@/lib/graphql/generated/graphql.ts';
 import { MangaCoverCard } from '@/components/manga/MangaCoverCard.tsx';
+import { PageHeader } from '@/components/layout/PageHeader.tsx';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { useLingui } from '@/i18n/index.ts';
 
@@ -77,17 +78,17 @@ export function GlobalSearchPage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
-                <form onSubmit={runSearch} className="flex h-13 items-center gap-2 px-3 sm:px-4">
+            <PageHeader maxWidthClass="max-w-4xl">
+                <form onSubmit={runSearch} className="flex flex-1 items-center gap-2">
                     <button
                         type="button"
                         onClick={() => navigate(-1)}
                         aria-label={t`Back`}
-                        className="rounded-xl p-2 text-fg hover:bg-surface-hover"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-fg hover:bg-surface-hover"
                     >
                         <ArrowLeft className="h-5 w-5" />
                     </button>
-                    <div className="flex flex-1 items-center gap-2 rounded-xl bg-surface-elevated px-3 py-1.5">
+                    <div className="flex flex-1 items-center gap-2 rounded-full border border-border bg-surface-elevated/85 px-3 py-1.5 backdrop-blur-md">
                         <Search className="h-4 w-4 shrink-0 text-muted" />
                         <input
                             type="search"
@@ -101,12 +102,12 @@ export function GlobalSearchPage() {
                     <button
                         type="submit"
                         disabled={searching}
-                        className="rounded-xl bg-accent px-3.5 py-2 text-xs font-semibold text-white"
+                        className="shrink-0 rounded-full bg-accent px-3.5 py-2 text-xs font-semibold text-white shadow-xs"
                     >
                         {t`Search`}
                     </button>
                 </form>
-            </header>
+            </PageHeader>
 
             <main className="mx-auto max-w-5xl space-y-6 px-3 pt-4 sm:px-4">
                 {searching ? (

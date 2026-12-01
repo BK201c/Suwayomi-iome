@@ -17,6 +17,7 @@ import { updateExtension } from '@/features/extension/Extensions.utils.ts';
 import { ExtensionAction } from '@/features/extension/Extensions.types.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { AuthenticatedImage } from '@/components/ui/AuthenticatedImage.tsx';
+import { PageHeader } from '@/components/layout/PageHeader.tsx';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { languageCodeToName } from '@/base/utils/Languages.ts';
 import { Notifications } from '@/base/notification/Notifications.ts';
@@ -93,36 +94,36 @@ export function BrowsePage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
-                <div className="flex h-13 items-center justify-between gap-2 px-4">
-                    <h1 className="text-lg font-bold tracking-tight text-fg">{t`Browse`}</h1>
-                    <div className="flex items-center gap-1.5">
-                        <Link
-                            to={AppRoutes.sources.children.searchAll.path()}
-                            aria-label={t`Global search`}
-                            className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-hover"
+            <PageHeader maxWidthClass="max-w-4xl">
+                <h1 className="text-lg font-bold tracking-tight text-fg">{t`Browse`}</h1>
+                <div className="flex items-center gap-1.5">
+                    <Link
+                        to={AppRoutes.sources.children.searchAll.path()}
+                        aria-label={t`Global search`}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-elevated/85 px-3 py-1.5 text-xs font-medium text-fg backdrop-blur-md hover:bg-surface-hover"
+                    >
+                        <Globe className="h-3.5 w-3.5 text-accent" />
+                        <span>{t`Global search`}</span>
+                    </Link>
+                    {tab === 'extensions' && (
+                        <button
+                            type="button"
+                            onClick={handleRefreshExtensions}
+                            disabled={refreshingExts}
+                            aria-label={t`Refresh`}
+                            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated/85 text-muted backdrop-blur-md hover:text-fg"
                         >
-                            <Globe className="h-3.5 w-3.5 text-accent" />
-                            <span>{t`Global search`}</span>
-                        </Link>
-                        {tab === 'extensions' && (
-                            <button
-                                type="button"
-                                onClick={handleRefreshExtensions}
-                                disabled={refreshingExts}
-                                aria-label={t`Refresh`}
-                                className="glass-pill flex h-9 w-9 items-center justify-center rounded-full text-muted hover:text-fg"
-                            >
-                                <RefreshCw
-                                    className={`h-4 w-4 ${refreshingExts ? 'animate-spin text-accent' : ''}`}
-                                />
-                            </button>
-                        )}
-                    </div>
+                            <RefreshCw
+                                className={`h-4 w-4 ${refreshingExts ? 'animate-spin text-accent' : ''}`}
+                            />
+                        </button>
+                    )}
                 </div>
+            </PageHeader>
 
-                <div className="space-y-2.5 px-4 pb-3">
-                    <div className="glass-pill grid grid-cols-2 rounded-full p-1">
+            <div className="mx-auto max-w-4xl px-3 pt-1 sm:px-4">
+                <div className="mb-3 space-y-2.5">
+                    <div className="grid grid-cols-2 rounded-full border border-border bg-surface-elevated/85 p-1 backdrop-blur-md">
                         {(
                             [
                                 ['sources', t`Sources`],
@@ -142,7 +143,7 @@ export function BrowsePage() {
                         ))}
                     </div>
 
-                    <div className="glass-pill flex items-center gap-2 rounded-full px-3.5 py-2">
+                    <div className="flex items-center gap-2 rounded-full border border-border bg-surface-elevated/85 px-3.5 py-2 backdrop-blur-md">
                         <Search className="h-4 w-4 shrink-0 text-muted" />
                         <input
                             type="search"
@@ -156,9 +157,6 @@ export function BrowsePage() {
                         />
                     </div>
                 </div>
-            </header>
-
-            <div className="mx-auto max-w-4xl px-3 pt-3 sm:px-4">
                 {tab === 'sources' ? (
                     sourcesLoading && !sourcesData ? (
                         <LoadingPlaceholder label={t`Loading sources...`} />

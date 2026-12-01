@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useThemeStore, type ThemePreset } from '@/state/themeStore.ts';
 import { useI18nStore, type LocaleCode, useLingui } from '@/i18n/index.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
+import { PageHeader } from '@/components/layout/PageHeader.tsx';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { Notifications } from '@/base/notification/Notifications.ts';
 import {
@@ -94,20 +95,20 @@ export function SettingsPage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
-                <div className="flex h-13 items-center gap-2 px-2 sm:px-4">
-                    <button
-                        type="button"
-                        onClick={() => navigate(-1)}
-                        aria-label={t`Back`}
-                        className="flex h-11 w-11 items-center justify-center rounded-xl text-fg hover:bg-surface-hover"
-                    >
-                        <ArrowLeft className="h-5 w-5" />
-                    </button>
-                    <h1 className="text-lg font-bold tracking-tight text-fg">{t`Settings`}</h1>
-                </div>
+            <PageHeader maxWidthClass="max-w-2xl" innerClassName="justify-start">
+                <button
+                    type="button"
+                    onClick={() => navigate(-1)}
+                    aria-label={t`Back`}
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-fg hover:bg-surface-hover"
+                >
+                    <ArrowLeft className="h-5 w-5" />
+                </button>
+                <h1 className="text-lg font-bold tracking-tight text-fg">{t`Settings`}</h1>
+            </PageHeader>
 
-                <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pb-2.5">
+            <main className="mx-auto max-w-2xl space-y-6 px-4 pt-1 pb-12">
+                <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
                     {tabs.map((tab) => {
                         const active = tab.id === activeTab;
                         return (
@@ -118,7 +119,7 @@ export function SettingsPage() {
                                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                                     active
                                         ? 'bg-accent text-white shadow-xs'
-                                        : 'bg-surface-elevated text-muted hover:text-fg'
+                                        : 'border border-border bg-surface-elevated/85 text-muted backdrop-blur-md hover:text-fg'
                                 }`}
                             >
                                 {tab.label}
@@ -126,9 +127,6 @@ export function SettingsPage() {
                         );
                     })}
                 </div>
-            </header>
-
-            <main className="mx-auto max-w-2xl space-y-6 px-4 pt-4 pb-12">
                 {activeTab === 'appearance' && (
                     <>
                         <section className="space-y-2.5">
@@ -163,7 +161,7 @@ export function SettingsPage() {
                                 <Sparkles className="h-3.5 w-3.5 text-accent" />
                                 <span>{t`Display`}</span>
                             </div>
-                            <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
+                            <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
                                 {[
                                     {
                                         title: t`Blurred cover hero`,

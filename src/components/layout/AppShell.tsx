@@ -34,7 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return (
         <div className="flex min-h-dvh bg-bg text-fg">
             {/* Desktop slim Liquid Glass sidebar */}
-            <aside className="frosted-bar sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-border/60 px-3 py-5 md:flex">
+            <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-border bg-surface/80 px-3 py-5 backdrop-blur-2xl backdrop-saturate-150 md:flex">
                 <div className="mb-6 flex items-center gap-2.5 px-3">
                     <img
                         src="./favicon.svg"
@@ -58,7 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                                 className={({ isActive }) =>
                                     `flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-all ${
                                         isActive
-                                            ? 'glass-pill bg-accent-soft text-accent'
+                                            ? 'border border-border bg-accent-soft text-accent shadow-xs'
                                             : 'text-muted hover:bg-surface-hover hover:text-fg'
                                     }`
                                 }
@@ -81,7 +81,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label="Mobile navigation"
                 className="pointer-events-none fixed inset-x-0 bottom-[calc(0.55rem+env(safe-area-inset-bottom,0px))] z-30 px-3 md:hidden"
             >
-                <div className="liquid-dock pointer-events-auto mx-auto grid h-15 max-w-md grid-cols-4 items-center gap-1 rounded-[28px] px-1.5">
+                <div className="pointer-events-auto mx-auto grid h-15 max-w-md grid-cols-4 items-center gap-1 rounded-[28px] border border-border bg-surface/80 px-1.5 shadow-xl backdrop-blur-2xl backdrop-saturate-150">
                     {MOBILE_TABS.map((item) => {
                         const Icon = item.icon;
                         return (

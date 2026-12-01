@@ -4,6 +4,7 @@ import { Download, RefreshCw, Trash2 } from 'lucide-react';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { AuthenticatedImage } from '@/components/ui/AuthenticatedImage.tsx';
+import { PageHeader } from '@/components/layout/PageHeader.tsx';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { epochToDate, getDateString } from '@/base/utils/DateHelper.ts';
 import { Notifications } from '@/base/notification/Notifications.ts';
@@ -42,22 +43,20 @@ export function UpdatesPage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
-                <div className="flex h-13 items-center justify-between px-4">
-                    <h1 className="text-lg font-bold tracking-tight text-fg">{t`Updates`}</h1>
-                    <button
-                        type="button"
-                        onClick={triggerUpdate}
-                        disabled={updating}
-                        aria-label={t`Refresh`}
-                        className="glass-pill flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:text-fg"
-                    >
-                        <RefreshCw className={`h-4 w-4 ${updating ? 'animate-spin text-accent' : ''}`} />
-                    </button>
-                </div>
-            </header>
+            <PageHeader maxWidthClass="max-w-4xl">
+                <h1 className="text-lg font-bold tracking-tight text-fg">{t`Updates`}</h1>
+                <button
+                    type="button"
+                    onClick={triggerUpdate}
+                    disabled={updating}
+                    aria-label={t`Refresh`}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated/85 text-muted backdrop-blur-md transition-colors hover:text-fg"
+                >
+                    <RefreshCw className={`h-4 w-4 ${updating ? 'animate-spin text-accent' : ''}`} />
+                </button>
+            </PageHeader>
 
-            <div className="mx-auto max-w-4xl px-3 pt-3 sm:px-4">
+            <div className="mx-auto max-w-4xl px-3 pt-1 sm:px-4">
                 {loading && !chapters.length ? (
                     <LoadingPlaceholder label={t`Loading updates...`} />
                 ) : groupedByDate.length === 0 ? (
@@ -71,7 +70,7 @@ export function UpdatesPage() {
                                 <h2 className="px-1 text-xs font-semibold tracking-wider text-muted uppercase">
                                     {dateLabel}
                                 </h2>
-                                <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
+                                <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
                                     {items.map((ch) => (
                                         <div
                                             key={ch.id}

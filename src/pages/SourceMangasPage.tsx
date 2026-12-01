@@ -8,6 +8,7 @@ import type {
     GetSourceBrowseQueryVariables,
 } from '@/lib/graphql/generated/graphql.ts';
 import { MangaCoverCard } from '@/components/manga/MangaCoverCard.tsx';
+import { PageHeader } from '@/components/layout/PageHeader.tsx';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { useLingui } from '@/i18n/index.ts';
 
@@ -108,25 +109,25 @@ export function SourceMangasPage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
-                <div className="flex h-13 items-center gap-2 px-3 sm:px-4">
-                    <button
-                        type="button"
-                        onClick={() => navigate(-1)}
-                        aria-label={t`Back`}
-                        className="rounded-xl p-2 text-fg hover:bg-surface-hover"
-                    >
-                        <ArrowLeft className="h-5 w-5" />
-                    </button>
-                    <h1 className="truncate text-base font-bold text-fg">
-                        {source?.displayName ?? 'Source'}
-                    </h1>
-                </div>
+            <PageHeader maxWidthClass="max-w-none" innerClassName="justify-start">
+                <button
+                    type="button"
+                    onClick={() => navigate(-1)}
+                    aria-label={t`Back`}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg hover:bg-surface-hover"
+                >
+                    <ArrowLeft className="h-5 w-5" />
+                </button>
+                <h1 className="truncate text-base font-bold text-fg">
+                    {source?.displayName ?? 'Source'}
+                </h1>
+            </PageHeader>
 
-                <div className="space-y-2.5 px-4 pb-3">
+            <main className="px-3 pt-1 sm:px-4">
+                <div className="mb-3 space-y-2.5">
                     <form
                         onSubmit={handleSearchSubmit}
-                        className="flex items-center gap-2 rounded-xl bg-surface-elevated px-3 py-1.5"
+                        className="flex items-center gap-2 rounded-full border border-border bg-surface-elevated/85 px-3.5 py-2 backdrop-blur-md"
                     >
                         <Search className="h-4 w-4 shrink-0 text-muted" />
                         <input
@@ -145,7 +146,7 @@ export function SourceMangasPage() {
                                     if (feed === 'search') setFeed('popular');
                                 }}
                                 aria-label={t`Close`}
-                                className="rounded-lg p-1 text-muted hover:text-fg"
+                                className="rounded-full p-1 text-muted hover:text-fg"
                             >
                                 <X className="h-4 w-4" />
                             </button>
@@ -156,10 +157,10 @@ export function SourceMangasPage() {
                         <button
                             type="button"
                             onClick={() => setFeed('popular')}
-                            className={`rounded-full px-3.5 py-1 text-xs font-semibold ${
+                            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                                 feed === 'popular'
-                                    ? 'bg-accent text-white'
-                                    : 'bg-surface-elevated text-muted hover:text-fg'
+                                    ? 'bg-accent text-white shadow-xs'
+                                    : 'border border-border bg-surface-elevated/85 text-muted backdrop-blur-md hover:text-fg'
                             }`}
                         >
                             {t`Popular`}
@@ -168,10 +169,10 @@ export function SourceMangasPage() {
                             <button
                                 type="button"
                                 onClick={() => setFeed('latest')}
-                                className={`rounded-full px-3.5 py-1 text-xs font-semibold ${
+                                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                                     feed === 'latest'
-                                        ? 'bg-accent text-white'
-                                        : 'bg-surface-elevated text-muted hover:text-fg'
+                                        ? 'bg-accent text-white shadow-xs'
+                                        : 'border border-border bg-surface-elevated/85 text-muted backdrop-blur-md hover:text-fg'
                                 }`}
                             >
                                 {t`Latest`}
@@ -181,10 +182,10 @@ export function SourceMangasPage() {
                             <button
                                 type="button"
                                 onClick={() => setFeed('search')}
-                                className={`rounded-full px-3.5 py-1 text-xs font-semibold ${
+                                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                                     feed === 'search'
-                                        ? 'bg-accent text-white'
-                                        : 'bg-surface-elevated text-muted hover:text-fg'
+                                        ? 'bg-accent text-white shadow-xs'
+                                        : 'border border-border bg-surface-elevated/85 text-muted backdrop-blur-md hover:text-fg'
                                 }`}
                             >
                                 {t`Search`}: {submittedQuery}
@@ -192,9 +193,6 @@ export function SourceMangasPage() {
                         )}
                     </div>
                 </div>
-            </header>
-
-            <main className="px-3 pt-3 sm:px-4">
                 {feed === 'popular' && <PopularFeed sourceId={sourceId} />}
                 {feed === 'latest' && <LatestFeed sourceId={sourceId} />}
                 {feed === 'search' && submittedQuery && (

@@ -61,7 +61,7 @@ export function BrandPageSeekBar({
     if (axis === 'vertical') {
         return (
             <div
-                className={`frosted-bar flex w-11 flex-col items-center rounded-full border border-border/70 py-3 shadow-lg ${className}`}
+                className={`flex w-11 flex-col items-center rounded-full border border-border bg-surface/80 py-3 shadow-lg backdrop-blur-2xl backdrop-saturate-150 ${className}`}
             >
                 <span className="mb-2 text-[11px] font-semibold tabular-nums text-fg">
                     {clamped + 1}
@@ -109,7 +109,7 @@ export function BrandPageSeekBar({
 
     return (
         <div
-            className={`frosted-bar flex h-11 flex-1 items-center gap-3 rounded-full border border-border/70 px-4 shadow-lg ${className}`}
+            className={`flex h-11 flex-1 items-center gap-3 rounded-full border border-border bg-surface/80 px-4 shadow-lg backdrop-blur-2xl backdrop-saturate-150 ${className}`}
         >
             <span className="min-w-6 text-center text-xs font-semibold tabular-nums text-fg">
                 {leadingLabel}

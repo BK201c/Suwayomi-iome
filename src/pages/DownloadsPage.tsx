@@ -5,6 +5,7 @@ import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { DownloaderState } from '@/lib/graphql/generated/graphql-base.types.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { AuthenticatedImage } from '@/components/ui/AuthenticatedImage.tsx';
+import { PageHeader } from '@/components/layout/PageHeader.tsx';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { useLingui } from '@/i18n/index.ts';
 
@@ -23,51 +24,49 @@ export function DownloadsPage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
-                <div className="flex h-13 items-center justify-between px-4">
-                    <div className="flex items-baseline gap-2">
-                        <h1 className="text-lg font-bold tracking-tight text-fg">{t`Downloads`}</h1>
-                        <span className="text-xs font-medium text-muted">{queue.length}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                        {queue.length > 0 && (
-                            <>
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        isRunning
-                                            ? requestManager.stopDownloads()
-                                            : requestManager.startDownloads()
-                                    }
-                                    className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm"
-                                >
-                                    {isRunning ? (
-                                        <>
-                                            <Pause className="h-3.5 w-3.5" />
-                                            {t`Pause`}
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Play className="h-3.5 w-3.5" />
-                                            {t`Resume`}
-                                        </>
-                                    )}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => requestManager.clearDownloads()}
-                                    aria-label="Clear queue"
-                                    className="glass-pill flex h-9 w-9 items-center justify-center rounded-full text-muted hover:text-rose-400"
-                                >
-                                    <Trash2 className="h-4 w-4" />
-                                </button>
-                            </>
-                        )}
-                    </div>
+            <PageHeader maxWidthClass="max-w-4xl">
+                <div className="flex items-baseline gap-2">
+                    <h1 className="text-lg font-bold tracking-tight text-fg">{t`Downloads`}</h1>
+                    <span className="text-xs font-medium text-muted">{queue.length}</span>
                 </div>
-            </header>
+                <div className="flex items-center gap-1.5">
+                    {queue.length > 0 && (
+                        <>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    isRunning
+                                        ? requestManager.stopDownloads()
+                                        : requestManager.startDownloads()
+                                }
+                                className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm"
+                            >
+                                {isRunning ? (
+                                    <>
+                                        <Pause className="h-3.5 w-3.5" />
+                                        {t`Pause`}
+                                    </>
+                                ) : (
+                                    <>
+                                        <Play className="h-3.5 w-3.5" />
+                                        {t`Resume`}
+                                    </>
+                                )}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => requestManager.clearDownloads()}
+                                aria-label="Clear queue"
+                                className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated/85 text-muted backdrop-blur-md hover:text-rose-400"
+                            >
+                                <Trash2 className="h-4 w-4" />
+                            </button>
+                        </>
+                    )}
+                </div>
+            </PageHeader>
 
-            <div className="mx-auto max-w-4xl px-3 pt-3 sm:px-4">
+            <div className="mx-auto max-w-4xl px-3 pt-1 sm:px-4">
                 {loading && !status ? (
                     <LoadingPlaceholder label={t`Loading download queue...`} />
                 ) : queue.length === 0 ? (
@@ -75,7 +74,7 @@ export function DownloadsPage() {
                         {t`Download queue is empty.`}
                     </div>
                 ) : (
-                    <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
+                    <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
                         {queue.map((item) => {
                             const pct = Math.round(item.progress * 100);
                             return (
