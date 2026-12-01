@@ -6,6 +6,7 @@ import {
     Bookmark,
     Check,
     CheckCheck,
+    CheckSquare,
     ChevronDown,
     ChevronUp,
     Download,
@@ -16,6 +17,7 @@ import {
     RefreshCw,
     SlidersHorizontal,
     Trash2,
+    X,
 } from 'lucide-react';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { GET_MANGA_SCREEN } from '@/lib/graphql/manga/MangaQuery.ts';
@@ -29,7 +31,7 @@ import type {
 } from '@/lib/graphql/generated/graphql.ts';
 import { MangaStatus } from '@/lib/graphql/generated/graphql-base.types.ts';
 import { useManageMangaLibraryState } from '@/features/manga/hooks/useManageMangaLibraryState.tsx';
-import { AwaitableComponent } from '@/base/AppAwaitableComponent.ts';
+import { AwaitableComponent, Confirmation } from '@/base/AppAwaitableComponent.ts';
 import { CategorySelect } from '@/features/category/components/CategorySelect.tsx';
 import { AuthenticatedImage } from '@/components/ui/AuthenticatedImage.tsx';
 import { useAuthenticatedImage } from '@/hooks/useAuthenticatedImage.ts';
@@ -92,6 +94,9 @@ export function MangaDetailsPage() {
     const [bookmarkedOnly, setBookmarkedOnly] = useState<boolean | null>(null);
     const [sortBy, setSortBy] = useState<ChapterSort>('sourceOrder');
     const [sortDesc, setSortDesc] = useState(true);
+    const [selectMode, setSelectMode] = useState(false);
+    const [selectedChapterIds, setSelectedChapterIds] = useState<Set<number>>(new Set());
+    const [isBatchActing, setIsBatchActing] = useState(false);
 
     const visibleChapters = useMemo(() => {
         const filtered = rawChapters.filter((ch) => {
@@ -116,6 +121,21 @@ export function MangaDetailsPage() {
             return sortDesc ? -cmp : cmp;
         });
     }, [rawChapters, unreadOnly, downloadedOnly, bookmarkedOnly, sortBy, sortDesc]);
+
+    const selectedChapters = useMemo(
+        () => visibleChapters.filter((ch) => selectedChapterIds.has(ch.id)),
+        [visibleChapters, selectedChapterIds],
+    );
+    const allVisibleSelected =
+        visibleChapters.length > 0 && selectedChapters.length === visibleChapters.length;
+    const downloadableChapterIds = useMemo(
+        () => selectedChapters.filter((ch) => !ch.isDownloaded).map((ch) => ch.id),
+        [selectedChapters],
+    );
+    const deletableChapterIds = useMemo(
+        () => selectedChapters.filter((ch) => ch.isDownloaded).map((ch) => ch.id),
+        [selectedChapters],
+    );
 
     const resumeChapter = useMemo(() => {
         const asc = [...rawChapters].sort((a, b) => a.sourceOrder - b.sourceOrder);
@@ -179,6 +199,101 @@ export function MangaDetailsPage() {
             }
         } catch (err) {
             Notifications.error(t`Failed to update`, getErrorMessage(err));
+        }
+    };
+
+    const exitSelectMode = () => {
+        setSelectMode(false);
+        setSelectedChapterIds(new Set());
+    };
+
+    const toggleSelectMode = () => {
+        if (selectMode) {
+            exitSelectMode();
+        } else {
+            setSelectedChapterIds(new Set());
+            setSelectMode(true);
+        }
+    };
+
+    const toggleSelectChapter = (id: number) => {
+        setSelectedChapterIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+        });
+    };
+
+    const toggleSelectAll = () => {
+        if (allVisibleSelected) {
+            setSelectedChapterIds(new Set());
+        } else {
+            setSelectedChapterIds(new Set(visibleChapters.map((ch) => ch.id)));
+        }
+    };
+
+    const handleBatchDownload = async () => {
+        if (!downloadableChapterIds.length || isBatchActing) return;
+        if (downloadableChapterIds.length >= 300) {
+            try {
+                await Confirmation.show({
+                    title: t`Are you sure?`,
+                    message: t(
+                        `{count, plural, one {You are about to download one chapter} other {You are about to download # chapters.\nSuwayomi is not a mass downloader and too many downloads can get you banned from sources and/or cause performance issues.}}`,
+                        { count: downloadableChapterIds.length },
+                    ),
+                    actions: { confirm: { title: t`Download` } },
+                });
+            } catch {
+                return;
+            }
+        }
+        setIsBatchActing(true);
+        try {
+            await requestManager.addChaptersToDownloadQueue(downloadableChapterIds).response;
+            Notifications.success(
+                t(
+                    `{count, plural, one {Added 1 chapter to download queue} other {Added # chapters to download queue}}`,
+                    { count: downloadableChapterIds.length },
+                ),
+            );
+            exitSelectMode();
+        } catch (err) {
+            Notifications.error(t`Failed to update`, getErrorMessage(err));
+        } finally {
+            setIsBatchActing(false);
+        }
+    };
+
+    const handleBatchDelete = async () => {
+        if (!deletableChapterIds.length || isBatchActing) return;
+        try {
+            await Confirmation.show({
+                title: t`Are you sure?`,
+                message: t(
+                    `{count, plural, one {Delete downloaded files for 1 chapter?} other {Delete downloaded files for # chapters?}}`,
+                    { count: deletableChapterIds.length },
+                ),
+                actions: { confirm: { title: t`Delete` } },
+            });
+        } catch {
+            return;
+        }
+        setIsBatchActing(true);
+        try {
+            await requestManager.deleteDownloadedChapters(deletableChapterIds).response;
+            Notifications.success(
+                t(
+                    `{count, plural, one {Deleted 1 downloaded chapter} other {Deleted # downloaded chapters}}`,
+                    { count: deletableChapterIds.length },
+                ),
+            );
+            exitSelectMode();
+        } catch (err) {
+            Notifications.error(t`Failed to update`, getErrorMessage(err));
+        } finally {
+            setIsBatchActing(false);
         }
     };
 
@@ -387,35 +502,54 @@ export function MangaDetailsPage() {
 
                 {/* Chapters list */}
                 <section className="mx-auto max-w-4xl px-4 pt-2 pb-16">
-                    <div className="mb-2.5 flex items-center justify-between">
+                    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-fg">
                             {t`Chapters`} <span className="text-muted">({visibleChapters.length})</span>
                         </h3>
-                        <button
-                            type="button"
-                            onClick={() => setFilterSheetOpen(true)}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-surface px-3 py-1.5 text-xs font-medium text-muted ring-1 ring-border hover:text-fg"
-                        >
-                            <SlidersHorizontal className="h-3.5 w-3.5" />
-                            {t`Filter`} & {t`Sort`}
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                            {selectMode && visibleChapters.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={toggleSelectAll}
+                                    className="inline-flex min-h-[36px] items-center rounded-xl bg-surface px-3 py-1.5 text-xs font-medium text-fg ring-1 ring-border hover:bg-surface-hover"
+                                >
+                                    {allVisibleSelected ? t`Deselect all` : t`Select all`}
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={toggleSelectMode}
+                                disabled={!rawChapters.length}
+                                aria-label={t`Select`}
+                                aria-pressed={selectMode}
+                                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium ring-1 transition-colors disabled:opacity-40 ${
+                                    selectMode
+                                        ? 'bg-accent-soft text-accent ring-accent/40'
+                                        : 'bg-surface text-muted ring-border hover:text-fg'
+                                }`}
+                            >
+                                <CheckSquare className="h-3.5 w-3.5" />
+                                {selectMode ? t`Done` : t`Select`}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setFilterSheetOpen(true)}
+                                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-surface px-3 py-1.5 text-xs font-medium text-muted ring-1 ring-border hover:text-fg"
+                            >
+                                <SlidersHorizontal className="h-3.5 w-3.5" />
+                                {t`Filter`} & {t`Sort`}
+                            </button>
+                        </div>
                     </div>
 
                     {chaptersLoading && !visibleChapters.length ? (
                         <LoadingPlaceholder label={t`Loading chapters...`} />
                     ) : (
                         <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
-                            {visibleChapters.map((ch) => (
-                                <div
-                                    key={ch.id}
-                                    className={`flex items-center gap-2 px-3.5 py-3 transition-colors hover:bg-surface-hover ${
-                                        ch.isRead ? 'opacity-55' : ''
-                                    }`}
-                                >
-                                    <Link
-                                        to={AppRoutes.reader.path(manga.id, ch.sourceOrder)}
-                                        className="min-w-0 flex-1"
-                                    >
+                            {visibleChapters.map((ch) => {
+                                const selected = selectMode && selectedChapterIds.has(ch.id);
+                                const chapterSummary = (
+                                    <>
                                         <div className="flex items-center gap-1.5">
                                             {ch.isBookmarked && (
                                                 <Bookmark className="h-3.5 w-3.5 shrink-0 fill-accent text-accent" />
@@ -436,46 +570,137 @@ export function MangaDetailsPage() {
                                                 </span>
                                             )}
                                         </div>
-                                    </Link>
+                                    </>
+                                );
 
-                                    <div className="flex shrink-0 items-center gap-1">
+                                if (selectMode) {
+                                    return (
                                         <button
+                                            key={ch.id}
                                             type="button"
-                                            onClick={() => handleToggleBookmark(ch)}
-                                            aria-label={t`Bookmark chapter`}
-                                            className="rounded-lg p-2 text-muted hover:bg-surface-elevated hover:text-fg"
+                                            onClick={() => toggleSelectChapter(ch.id)}
+                                            aria-pressed={selected}
+                                            className={`flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors ${
+                                                selected ? 'bg-accent-soft/50' : 'hover:bg-surface-hover'
+                                            } ${ch.isRead ? 'opacity-55' : ''}`}
                                         >
-                                            <Bookmark
-                                                className={`h-4 w-4 ${ch.isBookmarked ? 'fill-accent text-accent' : ''}`}
-                                            />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleToggleRead(ch)}
-                                            aria-label={t`Toggle read`}
-                                            className="rounded-lg p-2 text-muted hover:bg-surface-elevated hover:text-fg"
-                                        >
-                                            <Check className={`h-4 w-4 ${ch.isRead ? 'text-accent' : ''}`} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleDownloadAction(ch)}
-                                            aria-label={ch.isDownloaded ? t`Delete download` : t`Download chapter`}
-                                            className="rounded-lg p-2 text-muted hover:bg-surface-elevated hover:text-fg"
-                                        >
-                                            {ch.isDownloaded ? (
-                                                <Trash2 className="h-4 w-4 text-emerald-400" />
-                                            ) : (
-                                                <Download className="h-4 w-4" />
+                                            <span
+                                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                                                    selected
+                                                        ? 'border-accent bg-accent text-white'
+                                                        : 'border-border bg-surface-elevated text-transparent'
+                                                }`}
+                                            >
+                                                <Check className="h-3.5 w-3.5" />
+                                            </span>
+                                            <div className="min-w-0 flex-1">{chapterSummary}</div>
+                                            {ch.isDownloaded && (
+                                                <span className="shrink-0 rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">
+                                                    {t`Downloaded`}
+                                                </span>
                                             )}
                                         </button>
+                                    );
+                                }
+
+                                return (
+                                    <div
+                                        key={ch.id}
+                                        className={`flex items-center gap-2 px-3.5 py-3 transition-colors hover:bg-surface-hover ${
+                                            ch.isRead ? 'opacity-55' : ''
+                                        }`}
+                                    >
+                                        <Link
+                                            to={AppRoutes.reader.path(manga.id, ch.sourceOrder)}
+                                            className="min-w-0 flex-1"
+                                        >
+                                            {chapterSummary}
+                                        </Link>
+
+                                        <div className="flex shrink-0 items-center gap-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleToggleBookmark(ch)}
+                                                aria-label={t`Bookmark chapter`}
+                                                className="rounded-lg p-2 text-muted hover:bg-surface-elevated hover:text-fg"
+                                            >
+                                                <Bookmark
+                                                    className={`h-4 w-4 ${ch.isBookmarked ? 'fill-accent text-accent' : ''}`}
+                                                />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleToggleRead(ch)}
+                                                aria-label={t`Toggle read`}
+                                                className="rounded-lg p-2 text-muted hover:bg-surface-elevated hover:text-fg"
+                                            >
+                                                <Check className={`h-4 w-4 ${ch.isRead ? 'text-accent' : ''}`} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDownloadAction(ch)}
+                                                aria-label={ch.isDownloaded ? t`Delete download` : t`Download chapter`}
+                                                className="rounded-lg p-2 text-muted hover:bg-surface-elevated hover:text-fg"
+                                            >
+                                                {ch.isDownloaded ? (
+                                                    <Trash2 className="h-4 w-4 text-emerald-400" />
+                                                ) : (
+                                                    <Download className="h-4 w-4" />
+                                                )}
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     )}
                 </section>
             </main>
+
+            {/* Floating batch action bar */}
+            {selectMode && selectedChapters.length > 0 && (
+                <div className="frosted-bar fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-2xl border border-border px-3.5 py-2.5 shadow-2xl md:bottom-5">
+                    <div className="flex min-w-0 items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={exitSelectMode}
+                            aria-label={t`Close`}
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-surface-hover hover:text-fg"
+                        >
+                            <X className="h-4 w-4" />
+                        </button>
+                        <span className="truncate text-xs font-semibold text-fg">
+                            {selectedChapters.length} {t`selected`}
+                        </span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                            type="button"
+                            onClick={handleBatchDownload}
+                            disabled={isBatchActing || downloadableChapterIds.length === 0}
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:brightness-110 disabled:opacity-40"
+                        >
+                            <Download className="h-3.5 w-3.5" />
+                            <span>
+                                {t`Download`}
+                                {downloadableChapterIds.length > 0 ? ` (${downloadableChapterIds.length})` : ''}
+                            </span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleBatchDelete}
+                            disabled={isBatchActing || deletableChapterIds.length === 0}
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-400 transition-opacity hover:bg-rose-500/25 disabled:opacity-40"
+                        >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>
+                                {t`Delete`}
+                                {deletableChapterIds.length > 0 ? ` (${deletableChapterIds.length})` : ''}
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {/* Chapter filter / sort Vaul BottomSheet */}
             <BottomSheet

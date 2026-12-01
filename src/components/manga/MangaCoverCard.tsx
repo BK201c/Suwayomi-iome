@@ -30,7 +30,10 @@ export function MangaCoverCard({
     showInLibraryBadge = false,
     priority = false,
 }: MangaCoverCardProps) {
-    const showBadges = useThemeStore((s) => s.showBadges);
+    const showDownloadBadge = useThemeStore((s) => s.showDownloadBadge);
+    const showUnreadBadge = useThemeStore((s) => s.showUnreadBadge);
+    const showDownloadPill = showDownloadBadge && (manga.downloadCount ?? 0) > 0;
+    const showUnreadPill = showUnreadBadge && (manga.unreadCount ?? 0) > 0;
     const to = AppRoutes.manga.path(manga.id);
 
     const handleClick = (e: React.MouseEvent) => {
@@ -63,15 +66,15 @@ export function MangaCoverCard({
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
 
                 {/* Top badges (unread + downloaded) */}
-                {showBadges && ((manga.unreadCount ?? 0) > 0 || (manga.downloadCount ?? 0) > 0) && (
+                {(showDownloadPill || showUnreadPill) && (
                     <div className="pointer-events-none absolute top-2 left-2 flex flex-wrap gap-1">
-                        {(manga.downloadCount ?? 0) > 0 && (
+                        {showDownloadPill && (
                             <span className="inline-flex items-center gap-0.5 rounded-md bg-emerald-600/90 px-1.5 py-0.5 text-[11px] font-semibold text-white shadow-xs backdrop-blur-xs">
                                 <Download className="h-2.5 w-2.5" />
                                 {manga.downloadCount}
                             </span>
                         )}
-                        {(manga.unreadCount ?? 0) > 0 && (
+                        {showUnreadPill && (
                             <span className="inline-flex items-center rounded-md bg-accent px-1.5 py-0.5 text-[11px] font-semibold text-white shadow-xs">
                                 {manga.unreadCount}
                             </span>

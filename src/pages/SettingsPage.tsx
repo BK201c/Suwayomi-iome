@@ -23,8 +23,10 @@ export function SettingsPage() {
     const {
         preset,
         setPreset,
-        showBadges,
-        setShowBadges,
+        showDownloadBadge,
+        setShowDownloadBadge,
+        showUnreadBadge,
+        setShowUnreadBadge,
         thumbnailBackdrop,
         setThumbnailBackdrop,
         gridColumns,
@@ -133,64 +135,53 @@ export function SettingsPage() {
                                 <span>{t`Display`}</span>
                             </div>
                             <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
-                                <button
-                                    type="button"
-                                    role="switch"
-                                    aria-checked={thumbnailBackdrop}
-                                    onClick={() => setThumbnailBackdrop(!thumbnailBackdrop)}
-                                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-surface-hover"
-                                >
-                                    <div>
-                                        <div className="text-sm font-medium text-fg">
-                                            {t`Blurred cover hero`}
-                                        </div>
-                                        <div className="text-xs text-muted">
-                                            {t`Ambient artwork backdrop on manga pages`}
-                                        </div>
-                                    </div>
-                                    <span
-                                        className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors ${
-                                            thumbnailBackdrop
-                                                ? 'bg-accent'
-                                                : 'bg-surface-elevated ring-1 ring-border'
-                                        }`}
+                                {[
+                                    {
+                                        title: t`Blurred cover hero`,
+                                        subtitle: t`Ambient artwork backdrop on manga pages`,
+                                        checked: thumbnailBackdrop,
+                                        onToggle: () => setThumbnailBackdrop(!thumbnailBackdrop),
+                                    },
+                                    {
+                                        title: t`Download badge`,
+                                        subtitle: t`Show downloaded chapter count on library covers`,
+                                        checked: showDownloadBadge,
+                                        onToggle: () => setShowDownloadBadge(!showDownloadBadge),
+                                    },
+                                    {
+                                        title: t`Unread badge`,
+                                        subtitle: t`Show unread chapter count on library covers`,
+                                        checked: showUnreadBadge,
+                                        onToggle: () => setShowUnreadBadge(!showUnreadBadge),
+                                    },
+                                ].map((item) => (
+                                    <button
+                                        key={item.title}
+                                        type="button"
+                                        role="switch"
+                                        aria-checked={item.checked}
+                                        onClick={item.onToggle}
+                                        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-surface-hover"
                                     >
-                                        <span
-                                            className={`inline-block h-4.5 w-4.5 rounded-full bg-white shadow-xs transition-transform ${
-                                                thumbnailBackdrop ? 'translate-x-4.5' : 'translate-x-1'
-                                            }`}
-                                        />
-                                    </span>
-                                </button>
-                                <button
-                                    type="button"
-                                    role="switch"
-                                    aria-checked={showBadges}
-                                    onClick={() => setShowBadges(!showBadges)}
-                                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-surface-hover"
-                                >
-                                    <div>
-                                        <div className="text-sm font-medium text-fg">
-                                            {t`Unread & download badges`}
+                                        <div>
+                                            <div className="text-sm font-medium text-fg">{item.title}</div>
+                                            <div className="text-xs text-muted">{item.subtitle}</div>
                                         </div>
-                                        <div className="text-xs text-muted">
-                                            {t`Show pill counters on library covers`}
-                                        </div>
-                                    </div>
-                                    <span
-                                        className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors ${
-                                            showBadges
-                                                ? 'bg-accent'
-                                                : 'bg-surface-elevated ring-1 ring-border'
-                                        }`}
-                                    >
                                         <span
-                                            className={`inline-block h-4.5 w-4.5 rounded-full bg-white shadow-xs transition-transform ${
-                                                showBadges ? 'translate-x-4.5' : 'translate-x-1'
+                                            className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors ${
+                                                item.checked
+                                                    ? 'bg-accent'
+                                                    : 'bg-surface-elevated ring-1 ring-border'
                                             }`}
-                                        />
-                                    </span>
-                                </button>
+                                        >
+                                            <span
+                                                className={`inline-block h-4.5 w-4.5 rounded-full bg-white shadow-xs transition-transform ${
+                                                    item.checked ? 'translate-x-4.5' : 'translate-x-1'
+                                                }`}
+                                            />
+                                        </span>
+                                    </button>
+                                ))}
                                 <div className="flex items-center justify-between px-4 py-3.5">
                                     <div>
                                         <div className="text-sm font-medium text-fg">

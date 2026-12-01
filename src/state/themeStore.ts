@@ -6,11 +6,13 @@ export type ThemePreset = 'system' | 'indigo' | 'amoled' | 'light';
 interface ThemeState {
     preset: ThemePreset;
     gridColumns: 'auto' | 2 | 3 | 4 | 5 | 6;
-    showBadges: boolean;
+    showDownloadBadge: boolean;
+    showUnreadBadge: boolean;
     thumbnailBackdrop: boolean;
     setPreset: (preset: ThemePreset) => void;
     setGridColumns: (cols: ThemeState['gridColumns']) => void;
-    setShowBadges: (show: boolean) => void;
+    setShowDownloadBadge: (show: boolean) => void;
+    setShowUnreadBadge: (show: boolean) => void;
     setThumbnailBackdrop: (enabled: boolean) => void;
 }
 
@@ -19,23 +21,43 @@ const STORAGE_KEY = 'iome_theme_settings';
 interface PersistedTheme {
     preset: ThemePreset;
     gridColumns: ThemeState['gridColumns'];
-    showBadges: boolean;
+    showDownloadBadge: boolean;
+    showUnreadBadge: boolean;
     thumbnailBackdrop: boolean;
+}
+
+interface LegacyPersistedTheme extends Partial<PersistedTheme> {
+    showBadges?: boolean;
 }
 
 const DEFAULT_PERSISTED: PersistedTheme = {
     preset: 'indigo',
     gridColumns: 'auto',
-    showBadges: true,
+    showDownloadBadge: true,
+    showUnreadBadge: true,
     thumbnailBackdrop: true,
 };
 
 function loadInitial(): PersistedTheme {
-    const saved = AppStorage.local.getItemParsed<Partial<PersistedTheme> | null>(STORAGE_KEY, null);
+    const saved = AppStorage.local.getItemParsed<LegacyPersistedTheme | null>(STORAGE_KEY, null);
+    const legacyBadges = saved?.showBadges;
     return {
-        ...DEFAULT_PERSISTED,
-        ...saved,
+        preset: saved?.preset ?? DEFAULT_PERSISTED.preset,
+        gridColumns: saved?.gridColumns ?? DEFAULT_PERSISTED.gridColumns,
+        showDownloadBadge: saved?.showDownloadBadge ?? legacyBadges ?? DEFAULT_PERSISTED.showDownloadBadge,
+        showUnreadBadge: saved?.showUnreadBadge ?? legacyBadges ?? DEFAULT_PERSISTED.showUnreadBadge,
+        thumbnailBackdrop: saved?.thumbnailBackdrop ?? DEFAULT_PERSISTED.thumbnailBackdrop,
     };
+}
+
+function persistTheme(state: PersistedTheme): void {
+    AppStorage.local.setItem(STORAGE_KEY, {
+        preset: state.preset,
+        gridColumns: state.gridColumns,
+        showDownloadBadge: state.showDownloadBadge,
+        showUnreadBadge: state.showUnreadBadge,
+        thumbnailBackdrop: state.thumbnailBackdrop,
+    });
 }
 
 export function applyThemeToDocument(preset: ThemePreset): 'indigo' | 'amoled' | 'light' {
@@ -66,44 +88,24 @@ const initial = loadInitial();
 export const useThemeStore = create<ThemeState>((set, get) => ({
     ...initial,
     setPreset: (preset) => {
-        const next = { ...get(), preset };
-        AppStorage.local.setItem(STORAGE_KEY, {
-            preset: next.preset,
-            gridColumns: next.gridColumns,
-            showBadges: next.showBadges,
-            thumbnailBackdrop: next.thumbnailBackdrop,
-        });
+        persistTheme({ ...get(), preset });
         applyThemeToDocument(preset);
         set({ preset });
     },
     setGridColumns: (gridColumns) => {
-        const next = { ...get(), gridColumns };
-        AppStorage.local.setItem(STORAGE_KEY, {
-            preset: next.preset,
-            gridColumns: next.gridColumns,
-            showBadges: next.showBadges,
-            thumbnailBackdrop: next.thumbnailBackdrop,
-        });
+        persistTheme({ ...get(), gridColumns });
         set({ gridColumns });
     },
-    setShowBadges: (showBadges) => {
-        const next = { ...get(), showBadges };
-        AppStorage.local.setItem(STORAGE_KEY, {
-            preset: next.preset,
-            gridColumns: next.gridColumns,
-            showBadges: next.showBadges,
-            thumbnailBackdrop: next.thumbnailBackdrop,
-        });
-        set({ showBadges });
+    setShowDownloadBadge: (showDownloadBadge) => {
+        persistTheme({ ...get(), showDownloadBadge });
+        set({ showDownloadBadge });
+    },
+    setShowUnreadBadge: (showUnreadBadge) => {
+        persistTheme({ ...get(), showUnreadBadge });
+        set({ showUnreadBadge });
     },
     setThumbnailBackdrop: (thumbnailBackdrop) => {
-        const next = { ...get(), thumbnailBackdrop };
-        AppStorage.local.setItem(STORAGE_KEY, {
-            preset: next.preset,
-            gridColumns: next.gridColumns,
-            showBadges: next.showBadges,
-            thumbnailBackdrop: next.thumbnailBackdrop,
-        });
+        persistTheme({ ...get(), thumbnailBackdrop });
         set({ thumbnailBackdrop });
     },
 }));

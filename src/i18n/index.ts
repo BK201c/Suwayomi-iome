@@ -20,6 +20,8 @@ const ZH_MESSAGES: Record<string, string> = {
     History: '历史',
     Browse: '浏览',
     Downloads: '下载',
+    Download: '下载',
+    Done: '完成',
     More: '更多',
     Settings: '设置',
     Sources: '图源',
@@ -56,6 +58,8 @@ const ZH_MESSAGES: Record<string, string> = {
     Resume: '继续阅读',
     Start: '开始阅读',
     Select: '选择',
+    'Select all': '全选',
+    'Deselect all': '取消全选',
     'Load more': '加载更多',
     'Loading...': '加载中...',
     Today: '今天',
@@ -135,6 +139,14 @@ const ZH_MESSAGES: Record<string, string> = {
     'Toggle read': '切换已读状态',
     'Delete download': '删除已下载',
     'Download chapter': '下载章节',
+    '{count, plural, one {Added 1 chapter to download queue} other {Added # chapters to download queue}}':
+        '已将 {count} 个章节加入下载队列',
+    '{count, plural, one {Delete downloaded files for 1 chapter?} other {Delete downloaded files for # chapters?}}':
+        '确定删除 {count} 个章节的已下载文件吗？',
+    '{count, plural, one {Deleted 1 downloaded chapter} other {Deleted # downloaded chapters}}':
+        '已删除 {count} 个已下载章节',
+    '{count, plural, one {You are about to download one chapter} other {You are about to download # chapters.\nSuwayomi is not a mass downloader and too many downloads can get you banned from sources and/or cause performance issues.}}':
+        '即将下载 {count} 个章节。\nSuwayomi 并非批量下载工具，过多并发下载可能导致被图源封禁或影响性能。',
     // Reader
     'Loading pages...': '正在加载漫画页面...',
     'Loading chapter...': '正在加载章节...',
@@ -298,8 +310,10 @@ const ZH_MESSAGES: Record<string, string> = {
     'System Auto': '跟随系统',
     'Blurred cover hero': '详情页封面模糊背景',
     'Ambient artwork backdrop on manga pages': '在漫画详情页顶部展示模糊封面氛围图',
-    'Unread & download badges': '未读与下载角标',
-    'Show pill counters on library covers': '在书库封面上显示未读数与下载数角标',
+    'Download badge': '显示下载角标',
+    'Show downloaded chapter count on library covers': '在书库封面上显示已下载章节数角标',
+    'Unread badge': '显示未读角标',
+    'Show unread chapter count on library covers': '在书库封面上显示未读章节数角标',
     'Library grid density': '书库网格列数',
     'Columns per row': '每行显示的封面数量',
     Language: '界面语言',
