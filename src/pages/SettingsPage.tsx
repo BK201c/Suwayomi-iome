@@ -1,4 +1,5 @@
-import { ArrowLeft, Globe, LogOut, Palette, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Globe, LogOut, Palette, RefreshCw, Sparkles } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useThemeStore, type ThemePreset } from '@/state/themeStore.ts';
 import { useI18nStore, type LocaleCode, useLingui } from '@/i18n/index.ts';
@@ -34,6 +35,34 @@ export function SettingsPage() {
     } = useThemeStore();
     const { locale, setLocale } = useI18nStore();
     const { isAuthRequired } = AuthManager.useSession();
+    const [isClearingCache, setIsClearingCache] = useState(false);
+
+    const handleClearCacheAndReload = async () => {
+        if (isClearingCache) return;
+        setIsClearingCache(true);
+        try {
+            await requestManager.graphQLClient.client.clearStore().catch(() => {});
+
+            if ('caches' in window) {
+                const keys = await caches.keys();
+                await Promise.all(keys.map((key) => caches.delete(key)));
+            }
+
+            if ('serviceWorker' in navigator) {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                await Promise.all(regs.map((reg) => reg.unregister().catch(() => false)));
+            }
+
+            await fetch(window.location.pathname, { cache: 'reload' }).catch(() => {});
+
+            const reloadUrl = new URL(window.location.href);
+            reloadUrl.searchParams.set('_cb', String(Date.now()));
+            window.location.replace(reloadUrl.toString());
+        } catch {
+            Notifications.error(t`Failed to update`);
+            setIsClearingCache(false);
+        }
+    };
 
     const paramTab = searchParams.get('tab') as SettingsTab | null;
     const activeTab: SettingsTab =
@@ -238,13 +267,12 @@ export function SettingsPage() {
                         <section className="space-y-2.5">
                             <button
                                 type="button"
-                                onClick={async () => {
-                                    await requestManager.graphQLClient.client.clearStore();
-                                    Notifications.success(t`Cleared GraphQL cache`);
-                                }}
-                                className="w-full rounded-2xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-fg hover:bg-surface-hover"
+                                disabled={isClearingCache}
+                                onClick={handleClearCacheAndReload}
+                                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-fg hover:bg-surface-hover disabled:opacity-50"
                             >
-                                {t`Clear local Apollo cache`}
+                                <RefreshCw className={`h-4 w-4 ${isClearingCache ? 'animate-spin text-accent' : ''}`} />
+                                {isClearingCache ? t`Clearing cache...` : t`Clear cache & force reload`}
                             </button>
 
                             {isAuthRequired && (

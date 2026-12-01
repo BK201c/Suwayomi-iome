@@ -317,8 +317,8 @@ const ZH_MESSAGES: Record<string, string> = {
     'Library grid density': '书库网格列数',
     'Columns per row': '每行显示的封面数量',
     Language: '界面语言',
-    'Clear local Apollo cache': '清理本地 Apollo 缓存',
-    'Cleared GraphQL cache': '已清理本地缓存',
+    'Clear cache & force reload': '清理缓存并强制刷新',
+    'Clearing cache...': '正在清理缓存并刷新...',
     // Server & More Management
     'Server Management': '服务器管理',
     'Server Actions': '服务端快捷操作',

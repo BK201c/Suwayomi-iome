@@ -36,9 +36,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             {/* Desktop slim sidebar */}
             <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-border bg-surface/80 px-3 py-5 backdrop-blur-xl md:flex">
                 <div className="mb-6 flex items-center gap-2.5 px-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent font-bold text-white shadow-sm">
-                        S
-                    </div>
+                    <img
+                        src="./favicon.svg"
+                        alt="Suwayomi iome"
+                        className="h-8 w-8 shrink-0 rounded-xl shadow-sm"
+                    />
                     <div className="min-w-0">
                         <div className="truncate text-sm font-bold tracking-tight text-fg">Suwayomi</div>
                         <div className="text-[11px] text-muted">iome UI</div>
