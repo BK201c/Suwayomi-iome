@@ -42,7 +42,7 @@ export function UpdatesPage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20 border-b border-border">
+            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
                 <div className="flex h-13 items-center justify-between px-4">
                     <h1 className="text-lg font-bold tracking-tight text-fg">{t`Updates`}</h1>
                     <button
@@ -50,9 +50,9 @@ export function UpdatesPage() {
                         onClick={triggerUpdate}
                         disabled={updating}
                         aria-label={t`Refresh`}
-                        className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg"
+                        className="glass-pill flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:text-fg"
                     >
-                        <RefreshCw className={`h-5 w-5 ${updating ? 'animate-spin text-accent' : ''}`} />
+                        <RefreshCw className={`h-4 w-4 ${updating ? 'animate-spin text-accent' : ''}`} />
                     </button>
                 </div>
             </header>
@@ -71,7 +71,7 @@ export function UpdatesPage() {
                                 <h2 className="px-1 text-xs font-semibold tracking-wider text-muted uppercase">
                                     {dateLabel}
                                 </h2>
-                                <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
+                                <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
                                     {items.map((ch) => (
                                         <div
                                             key={ch.id}

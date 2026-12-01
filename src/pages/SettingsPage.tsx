@@ -94,7 +94,7 @@ export function SettingsPage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20 border-b border-border">
+            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
                 <div className="flex h-13 items-center gap-2 px-2 sm:px-4">
                     <button
                         type="button"
@@ -163,7 +163,7 @@ export function SettingsPage() {
                                 <Sparkles className="h-3.5 w-3.5 text-accent" />
                                 <span>{t`Display`}</span>
                             </div>
-                            <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
+                            <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
                                 {[
                                     {
                                         title: t`Blurred cover hero`,

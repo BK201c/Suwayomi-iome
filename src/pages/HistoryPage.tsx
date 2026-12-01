@@ -26,7 +26,7 @@ export function HistoryPage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20 border-b border-border">
+            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
                 <div className="flex h-13 items-center px-4">
                     <h1 className="text-lg font-bold tracking-tight text-fg">{t`History`}</h1>
                 </div>
@@ -46,7 +46,7 @@ export function HistoryPage() {
                                 <h2 className="px-1 text-xs font-semibold tracking-wider text-muted uppercase">
                                     {dateLabel}
                                 </h2>
-                                <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
+                                <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
                                     {items.map((ch) => (
                                         <div
                                             key={ch.id}

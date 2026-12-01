@@ -46,6 +46,7 @@ class AppErrorBoundary extends Component<
 }
 
 // Route code-splitting for lean initial load
+const HomePage = lazy(() => import('@/pages/HomePage.tsx').then((m) => ({ default: m.HomePage })));
 const LibraryPage = lazy(() => import('@/pages/LibraryPage.tsx').then((m) => ({ default: m.LibraryPage })));
 const MangaDetailsPage = lazy(() =>
     import('@/pages/MangaDetailsPage.tsx').then((m) => ({ default: m.MangaDetailsPage })),
@@ -164,13 +165,14 @@ function AppContent() {
 
                 {/* AppShell tab routes */}
                 <Route element={<ShellLayout />}>
+                    <Route path={AppRoutes.root.path} element={<HomePage />} />
                     <Route path={AppRoutes.library.path()} element={<LibraryPage />} />
                     <Route path={AppRoutes.updates.path} element={<UpdatesPage />} />
                     <Route path={AppRoutes.sources.path} element={<BrowsePage />} />
                     <Route path={AppRoutes.downloads.path} element={<DownloadsPage />} />
                     <Route path={AppRoutes.history.path} element={<HistoryPage />} />
                     <Route path={AppRoutes.more.path} element={<MorePage />} />
-                    <Route path="*" element={<Navigate to={AppRoutes.library.path()} replace />} />
+                    <Route path="*" element={<Navigate to={AppRoutes.root.path} replace />} />
                 </Route>
             </Routes>
         </>

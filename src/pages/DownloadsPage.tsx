@@ -23,7 +23,7 @@ export function DownloadsPage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20 border-b border-border">
+            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
                 <div className="flex h-13 items-center justify-between px-4">
                     <div className="flex items-baseline gap-2">
                         <h1 className="text-lg font-bold tracking-tight text-fg">{t`Downloads`}</h1>
@@ -39,7 +39,7 @@ export function DownloadsPage() {
                                             ? requestManager.stopDownloads()
                                             : requestManager.startDownloads()
                                     }
-                                    className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white"
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm"
                                 >
                                     {isRunning ? (
                                         <>
@@ -57,7 +57,7 @@ export function DownloadsPage() {
                                     type="button"
                                     onClick={() => requestManager.clearDownloads()}
                                     aria-label="Clear queue"
-                                    className="rounded-xl bg-surface-elevated p-2 text-muted hover:text-rose-400"
+                                    className="glass-pill flex h-9 w-9 items-center justify-center rounded-full text-muted hover:text-rose-400"
                                 >
                                     <Trash2 className="h-4 w-4" />
                                 </button>
@@ -75,7 +75,7 @@ export function DownloadsPage() {
                         {t`Download queue is empty.`}
                     </div>
                 ) : (
-                    <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
+                    <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
                         {queue.map((item) => {
                             const pct = Math.round(item.progress * 100);
                             return (

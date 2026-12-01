@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
     ChevronRight,
+    Compass,
     Download,
     FolderTree,
     Globe,
@@ -23,6 +24,7 @@ import { useLingui } from '@/i18n/index.ts';
 export function MorePage() {
     const { t } = useLingui();
     const { data } = requestManager.useGetAbout();
+    const { data: downloadData } = requestManager.useGetDownloadStatus();
     const { data: webuiCheck } = requestManager.useCheckForWebUIUpdate();
     const { data: serverCheck } = requestManager.useCheckForServerUpdate();
     const [clearServerCache] = requestManager.useClearServerCache();
@@ -31,6 +33,24 @@ export function MorePage() {
 
     const about = data?.aboutServer;
     const aboutWebUI = data?.aboutWebUI;
+    const downloadQueueCount = downloadData?.downloadStatus?.queue?.length ?? 0;
+
+    const featureCards = [
+        {
+            to: AppRoutes.sources.path,
+            label: t`Browse`,
+            subtitle: t`Sources & Extensions`,
+            icon: Compass,
+            badge: null as number | null,
+        },
+        {
+            to: AppRoutes.downloads.path,
+            label: t`Downloads`,
+            subtitle: t`Download queue`,
+            icon: Download,
+            badge: downloadQueueCount > 0 ? downloadQueueCount : null,
+        },
+    ];
 
     const primaryLinks = [
         { to: AppRoutes.history.path, label: t`History`, icon: History },
@@ -98,15 +118,44 @@ export function MorePage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20 border-b border-border">
+            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
                 <div className="flex h-13 items-center px-4">
                     <h1 className="text-lg font-bold tracking-tight text-fg">{t`More`}</h1>
                 </div>
             </header>
 
             <div className="mx-auto max-w-2xl space-y-6 px-4 pt-4 pb-8">
+                {/* Browse & Downloads quick entries */}
+                <div className="grid grid-cols-2 gap-3">
+                    {featureCards.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                            <Link
+                                key={item.to}
+                                to={item.to}
+                                className="glass-card flex items-center gap-3 rounded-3xl p-4 transition-transform active:scale-[0.98]"
+                            >
+                                <span className="glass-pill flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+                                    <Icon className="h-5 w-5" />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="truncate text-sm font-bold text-fg">{item.label}</span>
+                                        {item.badge !== null && (
+                                            <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                                                {item.badge}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="truncate text-[11px] text-muted">{item.subtitle}</p>
+                                </div>
+                            </Link>
+                        );
+                    })}
+                </div>
+
                 {/* Discovery & History */}
-                <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
+                <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
                     {primaryLinks.map((item) => {
                         const Icon = item.icon;
                         return (
@@ -131,7 +180,7 @@ export function MorePage() {
                         <Settings className="h-3.5 w-3.5 text-accent" />
                         <span>{t`Server Management`}</span>
                     </div>
-                    <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
+                    <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
                         {managementLinks.map((item) => {
                             const Icon = item.icon;
                             return (
@@ -157,7 +206,7 @@ export function MorePage() {
                         <Server className="h-3.5 w-3.5 text-accent" />
                         <span>{t`Server Actions`}</span>
                     </div>
-                    <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-surface">
+                    <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
                         <button
                             type="button"
                             onClick={handleGlobalUpdate}
@@ -190,7 +239,7 @@ export function MorePage() {
 
                 {/* Server Info & Updates */}
                 {about && (
-                    <div className="space-y-3 rounded-2xl border border-border/70 bg-surface p-4">
+                    <div className="glass-card space-y-3 rounded-3xl p-4">
                         <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted uppercase">
                             <Info className="h-3.5 w-3.5 text-accent" />
                             <span>{t`Server Info`}</span>

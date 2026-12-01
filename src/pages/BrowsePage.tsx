@@ -93,14 +93,14 @@ export function BrowsePage() {
 
     return (
         <div className="min-h-dvh">
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20 border-b border-border">
+            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
                 <div className="flex h-13 items-center justify-between gap-2 px-4">
                     <h1 className="text-lg font-bold tracking-tight text-fg">{t`Browse`}</h1>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                         <Link
                             to={AppRoutes.sources.children.searchAll.path()}
                             aria-label={t`Global search`}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-surface-elevated px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-hover"
+                            className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-hover"
                         >
                             <Globe className="h-3.5 w-3.5 text-accent" />
                             <span>{t`Global search`}</span>
@@ -111,10 +111,10 @@ export function BrowsePage() {
                                 onClick={handleRefreshExtensions}
                                 disabled={refreshingExts}
                                 aria-label={t`Refresh`}
-                                className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg"
+                                className="glass-pill flex h-9 w-9 items-center justify-center rounded-full text-muted hover:text-fg"
                             >
                                 <RefreshCw
-                                    className={`h-4.5 w-4.5 ${refreshingExts ? 'animate-spin text-accent' : ''}`}
+                                    className={`h-4 w-4 ${refreshingExts ? 'animate-spin text-accent' : ''}`}
                                 />
                             </button>
                         )}
@@ -122,7 +122,7 @@ export function BrowsePage() {
                 </div>
 
                 <div className="space-y-2.5 px-4 pb-3">
-                    <div className="grid grid-cols-2 rounded-2xl bg-surface-elevated p-1">
+                    <div className="glass-pill grid grid-cols-2 rounded-full p-1">
                         {(
                             [
                                 ['sources', t`Sources`],
@@ -133,7 +133,7 @@ export function BrowsePage() {
                                 key={id}
                                 type="button"
                                 onClick={() => setTab(id)}
-                                className={`rounded-xl py-1.5 text-xs font-semibold transition-colors ${
+                                className={`rounded-full py-1.5 text-xs font-semibold transition-all ${
                                     tab === id ? 'bg-accent text-white shadow-xs' : 'text-muted hover:text-fg'
                                 }`}
                             >
@@ -142,7 +142,7 @@ export function BrowsePage() {
                         ))}
                     </div>
 
-                    <div className="flex items-center gap-2 rounded-xl bg-surface-elevated px-3 py-2">
+                    <div className="glass-pill flex items-center gap-2 rounded-full px-3.5 py-2">
                         <Search className="h-4 w-4 shrink-0 text-muted" />
                         <input
                             type="search"

@@ -24,12 +24,12 @@ export function ToastHost() {
     return (
         <div
             aria-live="polite"
-            className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 md:bottom-5 md:items-end"
+            className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] z-50 flex flex-col items-center gap-2 px-4 md:bottom-5 md:items-end"
         >
             {items.map((toast) => (
                 <div
                     key={toast.id}
-                    className={`pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-2xl border px-3.5 py-2.5 shadow-xl backdrop-blur-md transition-all ${LEVEL_STYLES[toast.level]}`}
+                    className={`liquid-dock pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-2xl px-3.5 py-2.5 transition-all ${LEVEL_STYLES[toast.level]}`}
                 >
                     <div className="mt-0.5">{LEVEL_ICON[toast.level]}</div>
                     <div className="min-w-0 flex-1 text-sm">

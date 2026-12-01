@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Bell, BookOpen, Compass, Download, MoreHorizontal, Search, Settings } from 'lucide-react';
+import { Bell, BookOpen, Compass, Download, Home, MoreHorizontal, Search, Settings } from 'lucide-react';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { useLingui } from '@/i18n/index.ts';
 
@@ -11,14 +11,14 @@ interface NavTab {
 }
 
 const MOBILE_TABS: NavTab[] = [
+    { to: AppRoutes.root.path, labelKey: 'Home', icon: Home },
     { to: AppRoutes.library.path(), labelKey: 'Library', icon: BookOpen },
     { to: AppRoutes.updates.path, labelKey: 'Updates', icon: Bell },
-    { to: AppRoutes.sources.path, labelKey: 'Browse', icon: Compass },
-    { to: AppRoutes.downloads.path, labelKey: 'Downloads', icon: Download },
     { to: AppRoutes.more.path, labelKey: 'More', icon: MoreHorizontal },
 ];
 
 const DESKTOP_LINKS: NavTab[] = [
+    { to: AppRoutes.root.path, labelKey: 'Home', icon: Home },
     { to: AppRoutes.library.path(), labelKey: 'Library', icon: BookOpen },
     { to: AppRoutes.updates.path, labelKey: 'Updates', icon: Bell },
     { to: AppRoutes.sources.path, labelKey: 'Browse', icon: Compass },
@@ -33,8 +33,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
     return (
         <div className="flex min-h-dvh bg-bg text-fg">
-            {/* Desktop slim sidebar */}
-            <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-border bg-surface/80 px-3 py-5 backdrop-blur-xl md:flex">
+            {/* Desktop slim Liquid Glass sidebar */}
+            <aside className="frosted-bar sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-border/60 px-3 py-5 md:flex">
                 <div className="mb-6 flex items-center gap-2.5 px-3">
                     <img
                         src="./favicon.svg"
@@ -54,10 +54,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                             <NavLink
                                 key={item.to}
                                 to={item.to}
+                                end={item.to === AppRoutes.root.path}
                                 className={({ isActive }) =>
-                                    `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                                    `flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-all ${
                                         isActive
-                                            ? 'bg-accent-soft text-accent'
+                                            ? 'glass-pill bg-accent-soft text-accent'
                                             : 'text-muted hover:bg-surface-hover hover:text-fg'
                                     }`
                                 }
@@ -71,40 +72,33 @@ export function AppShell({ children }: { children: ReactNode }) {
             </aside>
 
             {/* Main content area — scrolls in normal window document flow for instant iOS Safari swipe-back */}
-            <main className="min-w-0 flex-1 pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-6">
+            <main className="min-w-0 flex-1 pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:pb-6">
                 {children}
             </main>
 
-            {/* Mobile frosted bottom tab bar with iPhone safe area */}
+            {/* Mobile floating Liquid Glass capsule dock with iPhone safe area */}
             <nav
                 aria-label="Mobile navigation"
-                className="frosted-bar fixed inset-x-0 bottom-0 z-30 border-t border-border pb-[env(safe-area-inset-bottom)] md:hidden"
+                className="pointer-events-none fixed inset-x-0 bottom-[calc(0.55rem+env(safe-area-inset-bottom,0px))] z-30 px-3 md:hidden"
             >
-                <div className="mx-auto grid h-14 max-w-lg grid-cols-5">
+                <div className="liquid-dock pointer-events-auto mx-auto grid h-15 max-w-md grid-cols-4 items-center gap-1 rounded-[28px] px-1.5">
                     {MOBILE_TABS.map((item) => {
                         const Icon = item.icon;
                         return (
                             <NavLink
                                 key={item.to}
                                 to={item.to}
+                                end={item.to === AppRoutes.root.path}
                                 className={({ isActive }) =>
-                                    `flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-                                        isActive ? 'text-accent' : 'text-muted'
+                                    `flex h-12 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[10px] font-semibold transition-all active:scale-95 ${
+                                        isActive
+                                            ? 'bg-accent-soft text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
+                                            : 'text-muted hover:text-fg'
                                     }`
                                 }
                             >
-                                {({ isActive }) => (
-                                    <>
-                                        <span
-                                            className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
-                                                isActive ? 'bg-accent-soft text-accent' : ''
-                                            }`}
-                                        >
-                                            <Icon className="h-4.5 w-4.5" />
-                                        </span>
-                                        <span className="truncate">{t(item.labelKey)}</span>
-                                    </>
-                                )}
+                                <Icon className="h-4.5 w-4.5" />
+                                <span className="truncate">{t(item.labelKey)}</span>
                             </NavLink>
                         );
                     })}

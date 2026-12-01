@@ -1,0 +1,377 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+    BookOpen,
+    ChevronRight,
+    Clock,
+    Download,
+    Heart,
+    Play,
+    RefreshCw,
+    Search,
+    Sparkles,
+    Trash2,
+} from 'lucide-react';
+import { requestManager } from '@/lib/requests/RequestManager.ts';
+import { GET_MANGAS_LIBRARY } from '@/lib/graphql/manga/MangaQuery.ts';
+import type {
+    GetMangasLibraryQuery,
+    GetMangasLibraryQueryVariables,
+} from '@/lib/graphql/generated/graphql.ts';
+import { MangaOrderBy, SortOrder } from '@/lib/graphql/generated/graphql-base.types.ts';
+import { AppRoutes } from '@/base/AppRoute.constants.ts';
+import { AuthenticatedImage } from '@/components/ui/AuthenticatedImage.tsx';
+import { useAuthenticatedImage } from '@/hooks/useAuthenticatedImage.ts';
+import { MangaCoverCard } from '@/components/manga/MangaCoverCard.tsx';
+import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
+import { epochToDate, getDateString } from '@/base/utils/DateHelper.ts';
+import { Notifications } from '@/base/notification/Notifications.ts';
+import { getErrorMessage } from '@/lib/HelperFunctions.ts';
+import { useLingui } from '@/i18n/index.ts';
+
+function SectionHeader({
+    icon: Icon,
+    title,
+    to,
+    actionLabel,
+}: {
+    icon: React.ComponentType<{ className?: string }>;
+    title: string;
+    to: string;
+    actionLabel: string;
+}) {
+    return (
+        <div className="mb-2.5 flex items-center justify-between px-1">
+            <div className="flex items-center gap-2">
+                <span className="glass-pill flex h-7 w-7 items-center justify-center rounded-full text-accent">
+                    <Icon className="h-3.5 w-3.5" />
+                </span>
+                <h2 className="text-sm font-bold tracking-tight text-fg sm:text-base">{title}</h2>
+            </div>
+            <Link
+                to={to}
+                className="inline-flex items-center gap-0.5 rounded-full px-2.5 py-1 text-xs font-semibold text-muted transition-colors hover:bg-surface-hover hover:text-fg"
+            >
+                <span>{actionLabel}</span>
+                <ChevronRight className="h-3.5 w-3.5" />
+            </Link>
+        </div>
+    );
+}
+
+export function HomePage() {
+    const { t } = useLingui();
+    const [updating, setUpdating] = useState(false);
+
+    const { data: historyData, loading: historyLoading } = requestManager.useGetRecentlyReadChapters(1);
+    const { data: favData, loading: favLoading } = requestManager.useGetMangas<
+        GetMangasLibraryQuery,
+        GetMangasLibraryQueryVariables
+    >(GET_MANGAS_LIBRARY, {
+        condition: { inLibrary: true },
+        order: [{ by: MangaOrderBy.InLibraryAt, byType: SortOrder.Desc }],
+        first: 18,
+    });
+    const { data: updatesData, loading: updatesLoading } = requestManager.useGetRecentlyUpdatedChapters(1);
+
+    // Deduplicate recent reading history by manga so each series shows its latest read chapter
+    const recentItems = useMemo(() => {
+        const nodes = historyData?.chapters.nodes ?? [];
+        const seen = new Set<number>();
+        const list: typeof nodes = [];
+        for (const ch of nodes) {
+            if (!seen.has(ch.mangaId)) {
+                seen.add(ch.mangaId);
+                list.push(ch);
+                if (list.length >= 12) break;
+            }
+        }
+        return list;
+    }, [historyData]);
+
+    const favoriteMangas = favData?.mangas.nodes ?? [];
+    const recentUpdates = useMemo(
+        () => (updatesData?.chapters.nodes ?? []).slice(0, 10),
+        [updatesData],
+    );
+
+    const heroChapter = recentItems[0] ?? null;
+    const { src: heroBackdrop } = useAuthenticatedImage(heroChapter?.manga?.thumbnailUrl, {
+        eager: true,
+        priority: true,
+    });
+
+    const handleRefreshLibrary = async () => {
+        if (updating) return;
+        setUpdating(true);
+        try {
+            await requestManager.startGlobalUpdate().response;
+            Notifications.info(t`Library update started`);
+        } catch (err) {
+            Notifications.error(t`Failed to update`, getErrorMessage(err));
+        } finally {
+            setUpdating(false);
+        }
+    };
+
+    const formatPageProgress = (lastPageRead: number) =>
+        t`Page` === '第' ? `第 ${lastPageRead + 1} 页` : `Page ${lastPageRead + 1}`;
+
+    const initialLoading =
+        historyLoading && favLoading && updatesLoading && !recentItems.length && !favoriteMangas.length;
+
+    return (
+        <div className="min-h-dvh">
+            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
+                <div className="flex h-13 items-center justify-between gap-2 px-4">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                        <img
+                            src="./favicon.svg"
+                            alt="iome"
+                            className="h-7 w-7 shrink-0 rounded-lg shadow-xs md:hidden"
+                        />
+                        <h1 className="truncate text-lg font-bold tracking-tight text-fg">{t`Home`}</h1>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                        <Link
+                            to={AppRoutes.sources.children.searchAll.path()}
+                            aria-label={t`Global search`}
+                            className="glass-pill flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:text-fg"
+                        >
+                            <Search className="h-4 w-4" />
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={handleRefreshLibrary}
+                            disabled={updating}
+                            aria-label={t`Refresh`}
+                            className="glass-pill flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:text-fg disabled:opacity-50"
+                        >
+                            <RefreshCw className={`h-4 w-4 ${updating ? 'animate-spin text-accent' : ''}`} />
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div className="mx-auto max-w-5xl space-y-6 px-3 pt-4 pb-6 sm:px-4">
+                {initialLoading ? (
+                    <LoadingPlaceholder label={t`Loading...`} />
+                ) : (
+                    <>
+                        {/* Hero Continue Reading spotlight */}
+                        {heroChapter ? (
+                            <section className="glass-card relative overflow-hidden rounded-3xl p-4 sm:p-5">
+                                {heroBackdrop && (
+                                    <div
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute inset-0 overflow-hidden opacity-30"
+                                    >
+                                        <img
+                                            src={heroBackdrop}
+                                            alt=""
+                                            className="h-full w-full scale-110 object-cover blur-2xl"
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-r from-bg/85 via-bg/65 to-bg/40" />
+                                    </div>
+                                )}
+                                <div className="relative flex items-center gap-4">
+                                    <Link
+                                        to={AppRoutes.manga.path(heroChapter.mangaId)}
+                                        className="w-20 shrink-0 sm:w-24"
+                                    >
+                                        <AuthenticatedImage
+                                            src={heroChapter.manga?.thumbnailUrl}
+                                            alt={heroChapter.manga?.title ?? ''}
+                                            priority
+                                            aspectClassName="aspect-[2/3] rounded-2xl shadow-xl ring-1 ring-white/15"
+                                        />
+                                    </Link>
+                                    <div className="min-w-0 flex-1 space-y-1.5">
+                                        <span className="glass-pill inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-accent">
+                                            <BookOpen className="h-3 w-3" />
+                                            {t`Continue reading`}
+                                        </span>
+                                        <h2 className="line-clamp-1 text-base font-bold text-fg sm:text-lg">
+                                            {heroChapter.manga?.title}
+                                        </h2>
+                                        <p className="truncate text-xs text-muted sm:text-sm">
+                                            {heroChapter.name} · {formatPageProgress(heroChapter.lastPageRead)}
+                                        </p>
+                                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                                            <Link
+                                                to={AppRoutes.reader.path(heroChapter.mangaId, heroChapter.sourceOrder)}
+                                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-white shadow-md transition-transform hover:brightness-110 active:scale-[0.98]"
+                                            >
+                                                <Play className="h-3.5 w-3.5 fill-white" />
+                                                <span>{t`Resume`}</span>
+                                            </Link>
+                                            <Link
+                                                to={AppRoutes.manga.path(heroChapter.mangaId)}
+                                                className="glass-pill inline-flex min-h-[38px] items-center rounded-full px-3.5 py-1.5 text-xs font-semibold text-fg transition-colors hover:bg-surface-hover"
+                                            >
+                                                {t`Details`}
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        ) : (
+                            <section className="glass-card flex flex-col items-start justify-between gap-3 rounded-3xl p-5 sm:flex-row sm:items-center">
+                                <div className="space-y-1">
+                                    <h2 className="text-base font-bold text-fg">{t`Ready to read`}</h2>
+                                    <p className="text-xs text-muted">
+                                        {t`Pick a series from your favorites or browse sources to start reading.`}
+                                    </p>
+                                </div>
+                                <Link
+                                    to={AppRoutes.sources.path}
+                                    className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-white shadow-md hover:brightness-110"
+                                >
+                                    {t`Browse`}
+                                </Link>
+                            </section>
+                        )}
+
+                        {/* Recently Read shelf */}
+                        <section>
+                            <SectionHeader
+                                icon={Clock}
+                                title={t`Recently read`}
+                                to={AppRoutes.history.path}
+                                actionLabel={t`See all`}
+                            />
+                            {recentItems.length === 0 ? (
+                                <div className="glass-card rounded-3xl px-4 py-6 text-center text-xs text-muted">
+                                    {t`No reading history yet.`}
+                                </div>
+                            ) : (
+                                <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1 sm:gap-3">
+                                    {recentItems.map((ch) => (
+                                        <Link
+                                            key={ch.id}
+                                            to={AppRoutes.reader.path(ch.mangaId, ch.sourceOrder)}
+                                            className="glass-card group relative w-32 shrink-0 overflow-hidden rounded-2xl p-2 transition-transform active:scale-[0.98] sm:w-36"
+                                        >
+                                            <div className="relative overflow-hidden rounded-xl">
+                                                <AuthenticatedImage
+                                                    src={ch.manga?.thumbnailUrl}
+                                                    alt={ch.manga?.title ?? ''}
+                                                    compact
+                                                    aspectClassName="aspect-[2/3] w-full"
+                                                    className="transition-transform duration-300 group-hover:scale-[1.03]"
+                                                />
+                                                <span className="absolute right-1.5 bottom-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-accent/90 text-white shadow-md backdrop-blur-xs">
+                                                    <Play className="h-3 w-3 fill-white" />
+                                                </span>
+                                            </div>
+                                            <div className="mt-2 space-y-0.5 px-0.5">
+                                                <div className="line-clamp-1 text-xs font-semibold text-fg">
+                                                    {ch.manga?.title}
+                                                </div>
+                                                <div className="truncate text-[11px] text-muted">
+                                                    {ch.name} · {formatPageProgress(ch.lastPageRead)}
+                                                </div>
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+
+                        {/* Favorites (In Library) shelf */}
+                        <section>
+                            <SectionHeader
+                                icon={Heart}
+                                title={t`Favorites`}
+                                to={AppRoutes.library.path()}
+                                actionLabel={t`See all`}
+                            />
+                            {favoriteMangas.length === 0 ? (
+                                <div className="glass-card rounded-3xl px-4 py-6 text-center text-xs text-muted">
+                                    {t`Add manga from Browse to start building your collection.`}
+                                </div>
+                            ) : (
+                                <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1 sm:gap-3">
+                                    {favoriteMangas.map((manga, idx) => (
+                                        <div key={manga.id} className="w-28 shrink-0 sm:w-32">
+                                            <MangaCoverCard manga={manga} priority={idx < 6} />
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+
+                        {/* Recently Updated list */}
+                        <section>
+                            <SectionHeader
+                                icon={Sparkles}
+                                title={t`Recently updated`}
+                                to={AppRoutes.updates.path}
+                                actionLabel={t`See all`}
+                            />
+                            {recentUpdates.length === 0 ? (
+                                <div className="glass-card rounded-3xl px-4 py-6 text-center text-xs text-muted">
+                                    {t`No recent chapter updates.`}
+                                </div>
+                            ) : (
+                                <div className="glass-card divide-y divide-border/50 overflow-hidden rounded-3xl">
+                                    {recentUpdates.map((ch) => (
+                                        <div
+                                            key={ch.id}
+                                            className={`flex items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-surface-hover ${
+                                                ch.isRead ? 'opacity-55' : ''
+                                            }`}
+                                        >
+                                            <Link to={AppRoutes.manga.path(ch.mangaId)} className="shrink-0">
+                                                <AuthenticatedImage
+                                                    src={ch.manga?.thumbnailUrl}
+                                                    alt={ch.manga?.title ?? ''}
+                                                    compact
+                                                    aspectClassName="h-12 w-9 rounded-xl"
+                                                />
+                                            </Link>
+                                            <Link
+                                                to={AppRoutes.reader.path(ch.mangaId, ch.sourceOrder)}
+                                                className="min-w-0 flex-1"
+                                            >
+                                                <div className="flex items-center gap-1.5">
+                                                    {!ch.isRead && (
+                                                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                                                    )}
+                                                    <span className="truncate text-sm font-semibold text-fg">
+                                                        {ch.manga?.title}
+                                                    </span>
+                                                </div>
+                                                <div className="truncate text-xs text-muted">
+                                                    {ch.name} · {getDateString(epochToDate(Number(ch.fetchedAt)))}
+                                                </div>
+                                            </Link>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    ch.isDownloaded
+                                                        ? requestManager.deleteDownloadedChapter(ch.id)
+                                                        : requestManager.addChapterToDownloadQueue(ch.id)
+                                                }
+                                                aria-label={
+                                                    ch.isDownloaded ? t`Delete download` : t`Download chapter`
+                                                }
+                                                className="shrink-0 rounded-xl p-2 text-muted hover:bg-surface-elevated hover:text-fg"
+                                            >
+                                                {ch.isDownloaded ? (
+                                                    <Trash2 className="h-4 w-4 text-emerald-400" />
+                                                ) : (
+                                                    <Download className="h-4 w-4" />
+                                                )}
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+                    </>
+                )}
+            </div>
+        </div>
+    );
+}

@@ -15,6 +15,7 @@ export interface MessageDescriptor {
 
 const ZH_MESSAGES: Record<string, string> = {
     // Navigation & Common
+    Home: '首页',
     Library: '书库',
     Updates: '更新',
     History: '历史',
@@ -89,6 +90,17 @@ const ZH_MESSAGES: Record<string, string> = {
     'Auto login': '自动登录',
     'Show password': '显示密码',
     'Hide password': '隐藏密码',
+    // Home
+    'Continue reading': '继续阅读',
+    Details: '详情',
+    'Ready to read': '开始阅读',
+    'Pick a series from your favorites or browse sources to start reading.': '从收藏中挑选一部漫画，或前往浏览图源开始阅读。',
+    'Recently read': '最近阅读',
+    Favorites: '收藏',
+    'Recently updated': '最近更新',
+    'See all': '查看全部',
+    'Sources & Extensions': '图源与扩展',
+    'Download queue': '下载队列',
     // Library
     'Loading library...': '正在加载书库...',
     'No matching manga': '没有匹配的漫画',

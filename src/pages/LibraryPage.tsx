@@ -194,11 +194,11 @@ export function LibraryPage() {
 
     return (
         <div className="min-h-dvh">
-            {/* Compact sticky frosted header */}
-            <header className="frosted-bar safe-top-bar sticky top-0 z-20 border-b border-border">
+            {/* Compact sticky Liquid Glass header */}
+            <header className="frosted-bar safe-top-bar sticky top-0 z-20">
                 <div className="flex h-13 items-center justify-between gap-2 px-4">
                     {searchOpen ? (
-                        <div className="flex flex-1 items-center gap-2 rounded-xl bg-surface-elevated px-3 py-1.5">
+                        <div className="glass-pill flex flex-1 items-center gap-2 rounded-full px-3.5 py-1.5">
                             <Search className="h-4 w-4 shrink-0 text-muted" />
                             <input
                                 type="search"
@@ -215,7 +215,7 @@ export function LibraryPage() {
                                     setSearchOpen(false);
                                 }}
                                 aria-label={t`Close`}
-                                className="rounded-lg p-1 text-muted hover:text-fg"
+                                className="rounded-full p-1 text-muted hover:text-fg"
                             >
                                 <X className="h-4 w-4" />
                             </button>
@@ -230,22 +230,22 @@ export function LibraryPage() {
                                     {filteredMangas.length}
                                 </span>
                             </div>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1.5">
                                 <button
                                     type="button"
                                     onClick={() => setSearchOpen(true)}
                                     aria-label={t`Search`}
-                                    className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg"
+                                    className="glass-pill flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:text-fg"
                                 >
-                                    <Search className="h-5 w-5" />
+                                    <Search className="h-4 w-4" />
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setFilterOpen(true)}
                                     aria-label={t`Filter`}
-                                    className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg"
+                                    className="glass-pill flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:text-fg"
                                 >
-                                    <SlidersHorizontal className="h-5 w-5" />
+                                    <SlidersHorizontal className="h-4 w-4" />
                                 </button>
                                 <button
                                     type="button"
@@ -254,31 +254,33 @@ export function LibraryPage() {
                                         setSelectedIds(new Set());
                                     }}
                                     aria-label={t`Select`}
-                                    className={`rounded-xl p-2 transition-colors ${
+                                    className={`glass-pill flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
                                         selectMode
                                             ? 'bg-accent-soft text-accent'
-                                            : 'text-muted hover:bg-surface-hover hover:text-fg'
+                                            : 'text-muted hover:text-fg'
                                     }`}
                                 >
-                                    <CheckSquare className="h-5 w-5" />
+                                    <CheckSquare className="h-4 w-4" />
                                 </button>
                                 <button
                                     type="button"
                                     onClick={handleGlobalUpdate}
                                     disabled={isUpdatingLibrary}
                                     aria-label={t`Refresh`}
-                                    className="rounded-xl p-2 text-muted hover:bg-surface-hover hover:text-fg disabled:opacity-50"
+                                    className="glass-pill flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:text-fg disabled:opacity-50"
                                 >
-                                    <RefreshCw className={`h-5 w-5 ${isUpdatingLibrary ? 'animate-spin text-accent' : ''}`} />
+                                    <RefreshCw className={`h-4 w-4 ${isUpdatingLibrary ? 'animate-spin text-accent' : ''}`} />
                                 </button>
                             </div>
                         </>
                     )}
                 </div>
+            </header>
 
-                {/* Category pill bar */}
+            {/* Non-sticky scrollable category pill bar & grid body */}
+            <div className="px-3 pt-3 sm:px-4">
                 {categories.length > 1 && (
-                    <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pb-2.5">
+                    <div className="no-scrollbar mb-3 flex gap-1.5 overflow-x-auto pb-0.5">
                         {categories.map((cat) => {
                             const active = currentCategory?.id === cat.id;
                             return (
@@ -286,10 +288,10 @@ export function LibraryPage() {
                                     key={cat.id}
                                     type="button"
                                     onClick={() => setActiveCategoryId(cat.id)}
-                                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                                         active
-                                            ? 'bg-accent text-white shadow-xs'
-                                            : 'bg-surface-elevated text-muted hover:text-fg'
+                                            ? 'bg-accent text-white shadow-sm'
+                                            : 'glass-pill text-muted hover:text-fg'
                                     }`}
                                 >
                                     {cat.name}
@@ -303,10 +305,6 @@ export function LibraryPage() {
                         })}
                     </div>
                 )}
-            </header>
-
-            {/* Grid body */}
-            <div className="px-3 pt-3 sm:px-4">
                 {(catLoading || mangasLoading) && !filteredMangas.length ? (
                     <LoadingPlaceholder label={t`Loading library...`} />
                 ) : filteredMangas.length === 0 ? (
@@ -338,7 +336,7 @@ export function LibraryPage() {
 
             {/* Batch action bar */}
             {selectMode && selectedIds.size > 0 && (
-                <div className="frosted-bar fixed inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-2xl border border-border px-3.5 py-2.5 shadow-2xl md:bottom-5">
+                <div className="liquid-dock fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-[24px] px-3.5 py-2.5 md:bottom-5">
                     <span className="text-xs font-semibold text-fg">
                         {selectedIds.size} {t`selected`}
                     </span>
