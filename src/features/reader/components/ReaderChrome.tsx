@@ -203,7 +203,7 @@ export function ReaderChrome({
 
             {/* Top Chrome: ReaderTopBar + collapsible ReaderUtilsBar */}
             <header
-                className={`frosted-bar safe-top-bar isolate fixed inset-x-0 top-0 z-30 border-b border-border/60 text-fg transition-[transform,opacity] duration-200 ease-out ${
+                className={`frosted-bar safe-top-bar isolate fixed inset-x-0 top-0 z-30 text-fg transition-[transform,opacity] duration-200 ease-out ${
                     effectiveVisible
                         ? 'translate-y-0 opacity-100'
                         : 'pointer-events-none -translate-y-full opacity-0'
