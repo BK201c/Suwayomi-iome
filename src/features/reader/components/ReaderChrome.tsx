@@ -209,7 +209,7 @@ export function ReaderChrome({
                         : '-translate-y-full opacity-0'
                 }`}
             >
-                <div className="pointer-events-auto mx-auto max-w-2xl rounded-[26px] border border-border bg-surface/85 shadow-xl backdrop-blur-2xl backdrop-saturate-150">
+                <div className="liquid-glass pointer-events-auto mx-auto max-w-2xl rounded-[26px]">
                 <div className="relative z-10 flex h-13 items-center justify-between gap-1 px-1.5 sm:px-3">
                     <button
                         type="button"
@@ -455,7 +455,7 @@ export function ReaderChrome({
                     </div>
                 )}
 
-                <div className="border-t border-border bg-surface/85 px-3 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-fg backdrop-blur-2xl backdrop-saturate-150">
+                <div className="liquid-glass border-x-0 border-b-0 px-3 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-fg">
                     <div className="mx-auto flex max-w-xl items-center justify-evenly gap-1">
                         <button
                             type="button"

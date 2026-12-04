@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ArrowLeft, Globe, LogOut, Palette, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowLeft, Globe, Layers, LogOut, Palette, RefreshCw, Sparkles } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useThemeStore, type ThemePreset } from '@/state/themeStore.ts';
+import { useThemeStore, type ThemePreset, type ThemeUiStyle } from '@/state/themeStore.ts';
 import { useI18nStore, type LocaleCode, useLingui } from '@/i18n/index.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
 import { PageHeader } from '@/components/layout/PageHeader.tsx';
@@ -25,6 +25,8 @@ export function SettingsPage() {
     const {
         preset,
         setPreset,
+        uiStyle,
+        setUiStyle,
         showDownloadBadge,
         setShowDownloadBadge,
         showUnreadBadge,
@@ -86,6 +88,33 @@ export function SettingsPage() {
         { id: 'amoled', label: t`AMOLED Black`, swatch: 'bg-black ring-[#8281ff]' },
         { id: 'light', label: t`Light`, swatch: 'bg-[#f6f7fb] ring-[#5856d6]' },
         { id: 'system', label: t`System Auto`, swatch: 'bg-gradient-to-br from-[#0b0d1a] to-[#f6f7fb] ring-accent' },
+    ];
+
+    const uiStyles: {
+        id: ThemeUiStyle;
+        label: string;
+        description: string;
+        previewClass: string;
+    }[] = [
+        {
+            id: 'liquid-glass',
+            label: t`Liquid Glass`,
+            description: t`Floating glass dock & specular refraction`,
+            previewClass:
+                'rounded-full border border-white/40 bg-accent/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_4px_12px_rgba(0,0,0,0.2)] backdrop-blur-md',
+        },
+        {
+            id: 'classic',
+            label: t`Classic Frosted`,
+            description: t`Docked translucent navigation bars`,
+            previewClass: 'rounded-lg border border-border bg-surface-elevated/80 backdrop-blur-md',
+        },
+        {
+            id: 'solid',
+            label: t`Minimal Solid`,
+            description: t`Crisp opaque surfaces with zero blur`,
+            previewClass: 'rounded-lg border border-border bg-surface-elevated',
+        },
     ];
 
     const locales: { id: LocaleCode; label: string }[] = [
@@ -150,6 +179,47 @@ export function SettingsPage() {
                                         >
                                             <span className={`h-8 w-8 rounded-full ring-2 ${item.swatch}`} />
                                             <span>{item.label}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </section>
+
+                        <section className="space-y-2.5">
+                            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted uppercase">
+                                <Layers className="h-3.5 w-3.5 text-accent" />
+                                <span>{t`Interface Style`}</span>
+                            </div>
+                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                                {uiStyles.map((item) => {
+                                    const active = uiStyle === item.id;
+                                    return (
+                                        <button
+                                            key={item.id}
+                                            type="button"
+                                            onClick={() => setUiStyle(item.id)}
+                                            aria-pressed={active}
+                                            className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition-all sm:flex-col sm:items-start sm:gap-2.5 ${
+                                                active
+                                                    ? 'border-accent bg-accent-soft text-fg'
+                                                    : 'border-border bg-surface text-muted hover:text-fg'
+                                            }`}
+                                        >
+                                            <div className="flex h-9 w-14 shrink-0 items-end justify-center rounded-xl bg-bg/80 p-1.5 ring-1 ring-border/60 sm:w-full">
+                                                <span className={`block h-3.5 w-full ${item.previewClass}`} />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <div
+                                                    className={`text-xs font-semibold ${
+                                                        active ? 'text-accent' : 'text-fg'
+                                                    }`}
+                                                >
+                                                    {item.label}
+                                                </div>
+                                                <div className="mt-0.5 text-[11px] leading-snug text-muted">
+                                                    {item.description}
+                                                </div>
+                                            </div>
                                         </button>
                                     );
                                 })}

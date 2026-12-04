@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { Bell, BookOpen, Compass, Download, Home, MoreHorizontal, Search, Settings } from 'lucide-react';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { useLingui } from '@/i18n/index.ts';
+import { useThemeStore } from '@/state/themeStore.ts';
 
 interface NavTab {
     to: string;
@@ -30,11 +31,18 @@ const DESKTOP_LINKS: NavTab[] = [
 
 export function AppShell({ children }: { children: ReactNode }) {
     const { t } = useLingui();
+    const uiStyle = useThemeStore((s) => s.uiStyle);
+    const isLiquidGlass = uiStyle === 'liquid-glass';
+
+    const sidebarClass =
+        uiStyle === 'solid'
+            ? 'border-r border-border bg-surface'
+            : 'border-r border-border bg-surface/85 backdrop-blur-2xl backdrop-saturate-150';
 
     return (
         <div className="flex min-h-dvh bg-bg text-fg">
-            {/* Desktop slim Liquid Glass sidebar */}
-            <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-border bg-surface/80 px-3 py-5 backdrop-blur-2xl backdrop-saturate-150 md:flex">
+            {/* Desktop sidebar */}
+            <aside className={`sticky top-0 hidden h-dvh w-56 shrink-0 flex-col px-3 py-5 md:flex ${sidebarClass}`}>
                 <div className="mb-6 flex items-center gap-2.5 px-3">
                     <img
                         src="./favicon.svg"
@@ -76,34 +84,68 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {children}
             </main>
 
-            {/* Mobile floating Liquid Glass capsule dock anchored close to iPhone Home Indicator */}
-            <nav
-                aria-label="Mobile navigation"
-                className="pointer-events-none fixed inset-x-0 bottom-[max(0.625rem,calc(env(safe-area-inset-bottom,0px)*0.6))] z-30 px-4 md:hidden"
-            >
-                <div className="liquid-glass pointer-events-auto mx-auto grid h-14 max-w-[23rem] grid-cols-4 items-center gap-1 rounded-full p-1">
-                    {MOBILE_TABS.map((item) => {
-                        const Icon = item.icon;
-                        return (
-                            <NavLink
-                                key={item.to}
-                                to={item.to}
-                                end={item.to === AppRoutes.root.path}
-                                className={({ isActive }) =>
-                                    `flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-all duration-150 active:scale-95 ${
-                                        isActive
-                                            ? 'liquid-glass-active text-accent'
-                                            : 'text-fg/70 hover:text-fg'
-                                    }`
-                                }
-                            >
-                                <Icon className="h-4.5 w-4.5" />
-                                <span className="truncate">{t(item.labelKey)}</span>
-                            </NavLink>
-                        );
-                    })}
-                </div>
-            </nav>
+            {/* Mobile navigation: floating Liquid Glass capsule dock or full-width docked bar */}
+            {isLiquidGlass ? (
+                <nav
+                    aria-label="Mobile navigation"
+                    className="pointer-events-none fixed inset-x-0 bottom-[max(0.625rem,calc(env(safe-area-inset-bottom,0px)*0.6))] z-30 px-4 md:hidden"
+                >
+                    <div className="liquid-glass pointer-events-auto mx-auto grid h-14 max-w-[23rem] grid-cols-4 items-center gap-1 rounded-full p-1">
+                        {MOBILE_TABS.map((item) => {
+                            const Icon = item.icon;
+                            return (
+                                <NavLink
+                                    key={item.to}
+                                    to={item.to}
+                                    end={item.to === AppRoutes.root.path}
+                                    className={({ isActive }) =>
+                                        `flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-all duration-150 active:scale-95 ${
+                                            isActive
+                                                ? 'liquid-glass-active text-accent'
+                                                : 'text-fg/70 hover:text-fg'
+                                        }`
+                                    }
+                                >
+                                    <Icon className="h-4.5 w-4.5" />
+                                    <span className="truncate">{t(item.labelKey)}</span>
+                                </NavLink>
+                            );
+                        })}
+                    </div>
+                </nav>
+            ) : (
+                <nav
+                    aria-label="Mobile navigation"
+                    className={`fixed inset-x-0 bottom-0 z-30 border-t border-border pb-[env(safe-area-inset-bottom,0px)] md:hidden ${
+                        uiStyle === 'classic'
+                            ? 'bg-surface/85 backdrop-blur-xl backdrop-saturate-150'
+                            : 'bg-surface'
+                    }`}
+                >
+                    <div className="mx-auto grid h-14 max-w-lg grid-cols-4 items-center gap-1 px-2">
+                        {MOBILE_TABS.map((item) => {
+                            const Icon = item.icon;
+                            return (
+                                <NavLink
+                                    key={item.to}
+                                    to={item.to}
+                                    end={item.to === AppRoutes.root.path}
+                                    className={({ isActive }) =>
+                                        `flex h-11 flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-semibold transition-all active:scale-95 ${
+                                            isActive
+                                                ? 'bg-accent-soft text-accent'
+                                                : 'text-muted hover:text-fg'
+                                        }`
+                                    }
+                                >
+                                    <Icon className="h-4.5 w-4.5" />
+                                    <span className="truncate">{t(item.labelKey)}</span>
+                                </NavLink>
+                            );
+                        })}
+                    </div>
+                </nav>
+            )}
         </div>
     );
 }

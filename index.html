@@ -37,6 +37,11 @@
           );
           var parsed = raw ? JSON.parse(raw) : null;
           var preset = (parsed && parsed.preset) || 'indigo';
+          var rawStyle = parsed && parsed.uiStyle;
+          var uiStyle =
+            rawStyle === 'classic' || rawStyle === 'solid' || rawStyle === 'liquid-glass'
+              ? rawStyle
+              : 'liquid-glass';
           var theme =
             preset === 'system'
               ? window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -45,6 +50,7 @@
               : preset;
           var root = document.documentElement;
           root.dataset.theme = theme;
+          root.dataset.style = uiStyle;
           if (theme === 'light') {
             root.classList.remove('dark');
             document
