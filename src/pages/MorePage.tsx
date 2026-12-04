@@ -54,14 +54,12 @@ export function MorePage() {
     const { t } = useLingui();
     const { data } = requestManager.useGetAbout();
     const { data: downloadData } = requestManager.useGetDownloadStatus();
-    const { data: webuiCheck } = requestManager.useCheckForWebUIUpdate();
     const { data: serverCheck } = requestManager.useCheckForServerUpdate();
     const [clearServerCache] = requestManager.useClearServerCache();
     const { isAuthRequired } = AuthManager.useSession();
     const uiStyle = useThemeStore((s) => s.uiStyle);
 
     const [updatingLibrary, setUpdatingLibrary] = useState(false);
-    const [updatingWebui, setUpdatingWebui] = useState(false);
     const [clearingLocalCache, setClearingLocalCache] = useState(false);
     const [checkingSelfWebui, setCheckingSelfWebui] = useState(false);
     const [updatingSelfWebui, setUpdatingSelfWebui] = useState(false);
@@ -184,19 +182,6 @@ export function MorePage() {
         }
     };
 
-    const handleUpdateWebUI = async () => {
-        if (updatingWebui) return;
-        setUpdatingWebui(true);
-        try {
-            await requestManager.updateWebUI().response;
-            Notifications.info(t`Updating`);
-        } catch (err) {
-            Notifications.error(t`Failed to update`, getErrorMessage(err));
-        } finally {
-            setUpdatingWebui(false);
-        }
-    };
-
     const callWebuiUpdater = async (
         path: '/_webui/check' | '/_webui/update',
         method: 'GET' | 'POST',
@@ -292,7 +277,6 @@ export function MorePage() {
         }
     };
 
-    const webuiUpdateAvailable = Boolean(webuiCheck?.checkForWebUIUpdate?.updateAvailable);
     const serverUpdates = serverCheck?.checkForServerUpdates ?? [];
 
     return (
@@ -473,17 +457,6 @@ export function MorePage() {
                                     </div>
                                 )}
                             </dl>
-                        )}
-
-                        {webuiUpdateAvailable && (
-                            <button
-                                type="button"
-                                onClick={handleUpdateWebUI}
-                                disabled={updatingWebui}
-                                className="w-full rounded-2xl bg-accent px-4 py-2.5 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-50"
-                            >
-                                {t`Update WebUI`} ({webuiCheck?.checkForWebUIUpdate?.tag})
-                            </button>
                         )}
 
                         <div className="space-y-3 border-t border-border/60 pt-3">
