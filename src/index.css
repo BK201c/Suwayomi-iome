@@ -94,6 +94,8 @@ html[data-theme="amoled"] {
 }
 
 html {
+  --ease-spring: cubic-bezier(0.32, 1.16, 0.46, 1);
+  --ease-spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
   background-color: var(--bg);
   color: var(--fg);
   font-family:
@@ -108,7 +110,7 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   accent-color: var(--accent);
-  scroll-padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+  scroll-padding-top: calc(5rem + env(safe-area-inset-top, 0px));
   scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
 }
 
@@ -136,12 +138,52 @@ dialog:modal {
   overscroll-behavior: contain;
 }
 
+dialog.ios-dialog {
+  opacity: 0;
+  transform: scale(1.06) translateY(6px);
+  transition:
+    opacity 180ms var(--ease-spring-snappy),
+    transform 280ms var(--ease-spring),
+    display 180ms allow-discrete,
+    overlay 180ms allow-discrete;
+}
+
+dialog.ios-dialog[open] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+@starting-style {
+  dialog.ios-dialog[open] {
+    opacity: 0;
+    transform: scale(1.06) translateY(6px);
+  }
+}
+
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
   background: rgba(5, 7, 16, 0.56);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  transition:
+    opacity 180ms var(--ease-spring-snappy),
+    display 180ms allow-discrete,
+    overlay 180ms allow-discrete;
+}
+
+dialog.ios-dialog::backdrop {
+  opacity: 0;
+}
+
+dialog.ios-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.ios-dialog[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 /* iOS Liquid Glass material: reserved exclusively for navigation & floating control layers */
@@ -169,13 +211,13 @@ dialog::backdrop {
     inset 0 -0.5px 0 0 var(--glass-specular-bottom),
     var(--glass-pill-shadow);
   transition:
-    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms var(--ease-spring),
     background-color 150ms ease,
     color 150ms ease;
 }
 
 .liquid-glass-pill:active {
-  transform: scale(0.94);
+  transform: scale(0.91);
 }
 
 .liquid-glass-active {
@@ -272,6 +314,85 @@ html[data-style="solid"] dialog::backdrop {
   background: rgba(5, 7, 16, 0.68);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+}
+
+/* Official iOS spring-driven entry & interactive motion */
+@keyframes ios-page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ios-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ios-dock-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ios-page-enter {
+  animation: ios-page-enter 220ms var(--ease-spring-snappy) both;
+}
+
+.ios-toast-in {
+  animation: ios-toast-in 320ms var(--ease-spring) both;
+}
+
+.ios-dock-pop {
+  animation: ios-dock-pop 320ms var(--ease-spring) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    --ease-spring: ease-out;
+    --ease-spring-snappy: ease-out;
+  }
+
+  .ios-page-enter,
+  .ios-toast-in,
+  .ios-dock-pop {
+    animation-name: ios-fade-only;
+    animation-duration: 140ms;
+  }
+
+  dialog.ios-dialog {
+    transform: none;
+  }
+
+  @starting-style {
+    dialog.ios-dialog[open] {
+      transform: none;
+    }
+  }
+}
+
+@keyframes ios-fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .no-scrollbar {

@@ -657,7 +657,7 @@ export function MangaDetailsPage() {
 
             {/* Floating batch action bar */}
             {selectMode && selectedChapters.length > 0 && (
-                <div className="liquid-glass fixed inset-x-4 bottom-[max(0.625rem,calc(env(safe-area-inset-bottom,0px)*0.6))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-full px-3.5 py-2 md:bottom-5">
+                <div className="ios-dock-pop liquid-glass fixed inset-x-4 bottom-[max(0.625rem,calc(env(safe-area-inset-bottom,0px)*0.6))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-full px-3.5 py-2 md:bottom-5">
                     <div className="flex min-w-0 items-center gap-2">
                         <button
                             type="button"

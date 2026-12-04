@@ -1,12 +1,9 @@
-import { useState } from 'react';
-import { ArrowLeft, Globe, Layers, LogOut, Palette, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowLeft, Globe, Layers, LogOut, Palette, Sparkles } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useThemeStore, type ThemePreset, type ThemeUiStyle } from '@/state/themeStore.ts';
 import { useI18nStore, type LocaleCode, useLingui } from '@/i18n/index.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
 import { PageHeader } from '@/components/layout/PageHeader.tsx';
-import { requestManager } from '@/lib/requests/RequestManager.ts';
-import { Notifications } from '@/base/notification/Notifications.ts';
 import {
     BackupRestorePanel,
     DownloadsExtensionsPanel,
@@ -38,34 +35,6 @@ export function SettingsPage() {
     } = useThemeStore();
     const { locale, setLocale } = useI18nStore();
     const { isAuthRequired } = AuthManager.useSession();
-    const [isClearingCache, setIsClearingCache] = useState(false);
-
-    const handleClearCacheAndReload = async () => {
-        if (isClearingCache) return;
-        setIsClearingCache(true);
-        try {
-            await requestManager.graphQLClient.client.clearStore().catch(() => {});
-
-            if ('caches' in window) {
-                const keys = await caches.keys();
-                await Promise.all(keys.map((key) => caches.delete(key)));
-            }
-
-            if ('serviceWorker' in navigator) {
-                const regs = await navigator.serviceWorker.getRegistrations();
-                await Promise.all(regs.map((reg) => reg.unregister().catch(() => false)));
-            }
-
-            await fetch(window.location.pathname, { cache: 'reload' }).catch(() => {});
-
-            const reloadUrl = new URL(window.location.href);
-            reloadUrl.searchParams.set('_cb', String(Date.now()));
-            window.location.replace(reloadUrl.toString());
-        } catch {
-            Notifications.error(t`Failed to update`);
-            setIsClearingCache(false);
-        }
-    };
 
     const paramTab = searchParams.get('tab') as SettingsTab | null;
     const activeTab: SettingsTab =
@@ -76,7 +45,7 @@ export function SettingsPage() {
     };
 
     const tabs: { id: SettingsTab; label: string }[] = [
-        { id: 'appearance', label: t`Appearance & Local` },
+        { id: 'appearance', label: t`Appearance & Display` },
         { id: 'categories', label: t`Library & Categories` },
         { id: 'downloads', label: t`Downloads & Extensions` },
         { id: 'backup', label: t`Backup & Restore` },
@@ -265,14 +234,14 @@ export function SettingsPage() {
                                             <div className="text-xs text-muted">{item.subtitle}</div>
                                         </div>
                                         <span
-                                            className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors ${
+                                            className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors duration-250 ease-out ${
                                                 item.checked
                                                     ? 'bg-accent'
                                                     : 'bg-surface-elevated ring-1 ring-border'
                                             }`}
                                         >
                                             <span
-                                                className={`inline-block h-4.5 w-4.5 rounded-full bg-white shadow-xs transition-transform ${
+                                                className={`inline-block h-4.5 w-4.5 rounded-full bg-white shadow-xs transition-transform duration-300 ease-[var(--ease-spring)] ${
                                                     item.checked ? 'translate-x-4.5' : 'translate-x-1'
                                                 }`}
                                             />
@@ -332,35 +301,27 @@ export function SettingsPage() {
                             </div>
                         </section>
 
-                        <section className="space-y-2.5">
-                            <button
-                                type="button"
-                                disabled={isClearingCache}
-                                onClick={handleClearCacheAndReload}
-                                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-fg hover:bg-surface-hover disabled:opacity-50"
-                            >
-                                <RefreshCw className={`h-4 w-4 ${isClearingCache ? 'animate-spin text-accent' : ''}`} />
-                                {isClearingCache ? t`Clearing cache...` : t`Clear cache & force reload`}
-                            </button>
-
-                            {isAuthRequired && (
-                                <button
-                                    type="button"
-                                    onClick={() => AuthManager.signOut()}
-                                    className="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-400 hover:bg-rose-500/20"
-                                >
-                                    <LogOut className="h-4 w-4" />
-                                    {t`Sign out`}
-                                </button>
-                            )}
-                        </section>
                     </>
                 )}
 
                 {activeTab === 'categories' && <LibraryCategoriesPanel />}
                 {activeTab === 'downloads' && <DownloadsExtensionsPanel />}
                 {activeTab === 'backup' && <BackupRestorePanel />}
-                {activeTab === 'server' && <ServerNetworkPanel />}
+                {activeTab === 'server' && (
+                    <div className="space-y-6">
+                        <ServerNetworkPanel />
+                        {isAuthRequired && (
+                            <button
+                                type="button"
+                                onClick={() => AuthManager.signOut()}
+                                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-400 transition-colors hover:bg-rose-500/20"
+                            >
+                                <LogOut className="h-4 w-4" />
+                                {t`Sign out`}
+                            </button>
+                        )}
+                    </div>
+                )}
             </main>
         </div>
     );

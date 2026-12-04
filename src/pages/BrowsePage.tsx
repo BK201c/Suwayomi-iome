@@ -123,7 +123,14 @@ export function BrowsePage() {
 
             <div className="mx-auto max-w-4xl px-3 pt-1 sm:px-4">
                 <div className="mb-3 space-y-2.5">
-                    <div className="grid grid-cols-2 rounded-full border border-border bg-surface p-1">
+                    <div className="relative grid grid-cols-2 rounded-full border border-border bg-surface p-1">
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-accent shadow-xs transition-transform duration-300 ease-[var(--ease-spring)]"
+                            style={{
+                                transform: tab === 'extensions' ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)',
+                            }}
+                        />
                         {(
                             [
                                 ['sources', t`Sources`],
@@ -134,8 +141,8 @@ export function BrowsePage() {
                                 key={id}
                                 type="button"
                                 onClick={() => setTab(id)}
-                                className={`rounded-full py-1.5 text-xs font-semibold transition-all ${
-                                    tab === id ? 'bg-accent text-white shadow-xs' : 'text-muted hover:text-fg'
+                                className={`relative z-10 rounded-full py-1.5 text-xs font-semibold transition-colors duration-200 active:scale-[0.98] ${
+                                    tab === id ? 'text-white' : 'text-muted hover:text-fg'
                                 }`}
                             >
                                 {label}

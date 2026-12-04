@@ -29,7 +29,7 @@ export function ToastHost() {
             {items.map((toast) => (
                 <div
                     key={toast.id}
-                    className={`liquid-glass pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-2xl px-3.5 py-2.5 transition-all ${LEVEL_STYLES[toast.level]}`}
+                    className={`ios-toast-in liquid-glass pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-2xl px-3.5 py-2.5 ${LEVEL_STYLES[toast.level]}`}
                 >
                     <div className="mt-0.5">{LEVEL_ICON[toast.level]}</div>
                     <div className="min-w-0 flex-1 text-sm">

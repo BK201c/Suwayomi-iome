@@ -80,7 +80,7 @@ function NativeModalItem({ modal }: { modal: PendingModal }) {
             ref={dialogRef}
             aria-labelledby={`modal-title-${modal.id}`}
             onClose={handleClose}
-            className="liquid-glass m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl p-5 text-fg"
+            className="ios-dialog liquid-glass m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl p-5 text-fg"
         >
             {modal.kind === 'confirm' ? (
                 <div className="space-y-4">

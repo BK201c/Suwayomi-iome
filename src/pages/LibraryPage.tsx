@@ -334,7 +334,7 @@ export function LibraryPage() {
 
             {/* Batch action bar */}
             {selectMode && selectedIds.size > 0 && (
-                <div className="liquid-glass fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-full px-4 py-2 md:bottom-5">
+                <div className="ios-dock-pop liquid-glass fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-full px-4 py-2 md:bottom-5">
                     <span className="text-xs font-semibold text-fg">
                         {selectedIds.size} {t`selected`}
                     </span>

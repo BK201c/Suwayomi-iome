@@ -82,10 +82,13 @@ function RouterBridge() {
 }
 
 function ShellLayout() {
+    const location = useLocation();
     return (
         <AppShell>
             <Suspense fallback={<LoadingPlaceholder />}>
-                <Outlet />
+                <div key={location.pathname} className="ios-page-enter">
+                    <Outlet />
+                </div>
             </Suspense>
         </AppShell>
     );
