@@ -29,70 +29,11 @@ const DESKTOP_LINKS: NavTab[] = [
     { to: AppRoutes.settings.path, labelKey: 'Settings', icon: Settings },
 ];
 
-/**
- * Mirrors iOS 26 `tabBarMinimizeBehavior(.onScrollDown)`:
- * condenses the floating Liquid Glass dock on downward scroll and springs back on upward scroll.
- */
-function useScrollMinimize(enabled: boolean, routeKey: string): [boolean, () => void] {
-    const [minimized, setMinimized] = useState(false);
-    const lastYRef = useRef(0);
-    const rafRef = useRef<number | null>(null);
-
-    useEffect(() => {
-        setMinimized(false);
-        lastYRef.current = typeof window !== 'undefined' ? window.scrollY : 0;
-    }, [enabled, routeKey]);
-
-    useEffect(() => {
-        if (!enabled || typeof window === 'undefined') {
-            setMinimized(false);
-            return;
-        }
-
-        lastYRef.current = window.scrollY;
-
-        const onScroll = () => {
-            if (rafRef.current !== null) return;
-            rafRef.current = window.requestAnimationFrame(() => {
-                rafRef.current = null;
-                const y = window.scrollY;
-                const delta = y - lastYRef.current;
-                lastYRef.current = y;
-
-                const nearTop = y <= 32;
-                const nearBottom =
-                    window.innerHeight + y >= document.documentElement.scrollHeight - 40;
-
-                if (nearTop || nearBottom) {
-                    setMinimized(false);
-                } else if (delta > 10 && y > 72) {
-                    setMinimized(true);
-                } else if (delta < -6) {
-                    setMinimized(false);
-                }
-            });
-        };
-
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => {
-            window.removeEventListener('scroll', onScroll);
-            if (rafRef.current !== null) {
-                window.cancelAnimationFrame(rafRef.current);
-                rafRef.current = null;
-            }
-        };
-    }, [enabled]);
-
-    return [minimized, () => setMinimized(false)];
-}
-
 export function AppShell({ children }: { children: ReactNode }) {
     const { t } = useLingui();
     const location = useLocation();
     const uiStyle = useThemeStore((s) => s.uiStyle);
     const isLiquidGlass = uiStyle === 'liquid-glass';
-
-    const [dockMinimized, expandDock] = useScrollMinimize(isLiquidGlass, location.pathname);
 
     const activeTabIndex = useMemo(
         () =>
@@ -176,14 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     aria-label="Mobile navigation"
                     className="pointer-events-none fixed inset-x-0 bottom-[max(0.625rem,calc(env(safe-area-inset-bottom,0px)*0.6))] z-30 px-4 md:hidden"
                 >
-                    <div
-                        onPointerDown={expandDock}
-                        className={`liquid-glass pointer-events-auto mx-auto rounded-full p-1 transition-[max-width,height,transform] duration-350 ease-[var(--ease-spring-snappy)] ${
-                            dockMinimized
-                                ? 'h-11 max-w-[14.5rem] translate-y-1'
-                                : 'h-14 max-w-[23rem] translate-y-0'
-                        }`}
-                    >
+                    <div className="liquid-glass pointer-events-auto mx-auto h-14 max-w-[23rem] rounded-full p-1">
                         <div className="relative grid h-full w-full grid-cols-4 items-center">
                             {activeTabIndex >= 0 && (
                                 <div
@@ -205,7 +139,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                                         to={item.to}
                                         end={item.to === AppRoutes.root.path}
                                         className={({ isActive }) =>
-                                            `relative z-10 flex h-full flex-col items-center justify-center rounded-full text-[10px] font-semibold transition-transform duration-150 ease-[var(--ease-spring-snappy)] active:scale-92 ${
+                                            `relative z-10 flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-transform duration-150 ease-[var(--ease-spring-snappy)] active:scale-92 ${
                                                 isActive ? 'text-accent' : 'text-fg/72 hover:text-fg'
                                             }`
                                         }
@@ -217,15 +151,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                                                         isActive ? 'scale-110' : 'scale-100'
                                                     }`}
                                                 />
-                                                <span
-                                                    className={`truncate transition-all duration-200 ${
-                                                        dockMinimized
-                                                            ? 'mt-0 max-h-0 opacity-0'
-                                                            : 'mt-0.5 max-h-4 opacity-100'
-                                                    }`}
-                                                >
-                                                    {t(item.labelKey)}
-                                                </span>
+                                                <span className="truncate">{t(item.labelKey)}</span>
                                             </>
                                         )}
                                     </NavLink>
