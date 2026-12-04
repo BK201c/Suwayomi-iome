@@ -100,7 +100,7 @@ export function SettingsPage() {
                     type="button"
                     onClick={() => navigate(-1)}
                     aria-label={t`Back`}
-                    className="flex h-10 w-10 items-center justify-center rounded-full text-fg hover:bg-surface-hover"
+                    className="liquid-glass-pill flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg"
                 >
                     <ArrowLeft className="h-5 w-5" />
                 </button>
@@ -119,7 +119,7 @@ export function SettingsPage() {
                                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                                     active
                                         ? 'bg-accent text-white shadow-xs'
-                                        : 'border border-border bg-surface-elevated/85 text-muted backdrop-blur-md hover:text-fg'
+                                        : 'border border-border bg-surface text-muted hover:text-fg'
                                 }`}
                             >
                                 {tab.label}
@@ -161,7 +161,7 @@ export function SettingsPage() {
                                 <Sparkles className="h-3.5 w-3.5 text-accent" />
                                 <span>{t`Display`}</span>
                             </div>
-                            <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
+                            <div className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border bg-surface shadow-xs">
                                 {[
                                     {
                                         title: t`Blurred cover hero`,

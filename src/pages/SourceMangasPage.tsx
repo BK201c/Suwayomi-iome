@@ -114,7 +114,7 @@ export function SourceMangasPage() {
                     type="button"
                     onClick={() => navigate(-1)}
                     aria-label={t`Back`}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg hover:bg-surface-hover"
+                    className="liquid-glass-pill flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg"
                 >
                     <ArrowLeft className="h-5 w-5" />
                 </button>
@@ -127,7 +127,7 @@ export function SourceMangasPage() {
                 <div className="mb-3 space-y-2.5">
                     <form
                         onSubmit={handleSearchSubmit}
-                        className="flex items-center gap-2 rounded-full border border-border bg-surface-elevated/85 px-3.5 py-2 backdrop-blur-md"
+                        className="flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-2"
                     >
                         <Search className="h-4 w-4 shrink-0 text-muted" />
                         <input
@@ -160,7 +160,7 @@ export function SourceMangasPage() {
                             className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                                 feed === 'popular'
                                     ? 'bg-accent text-white shadow-xs'
-                                    : 'border border-border bg-surface-elevated/85 text-muted backdrop-blur-md hover:text-fg'
+                                    : 'border border-border bg-surface text-muted hover:text-fg'
                             }`}
                         >
                             {t`Popular`}
@@ -172,7 +172,7 @@ export function SourceMangasPage() {
                                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                                     feed === 'latest'
                                         ? 'bg-accent text-white shadow-xs'
-                                        : 'border border-border bg-surface-elevated/85 text-muted backdrop-blur-md hover:text-fg'
+                                        : 'border border-border bg-surface text-muted hover:text-fg'
                                 }`}
                             >
                                 {t`Latest`}
@@ -185,7 +185,7 @@ export function SourceMangasPage() {
                                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                                     feed === 'search'
                                         ? 'bg-accent text-white shadow-xs'
-                                        : 'border border-border bg-surface-elevated/85 text-muted backdrop-blur-md hover:text-fg'
+                                        : 'border border-border bg-surface text-muted hover:text-fg'
                                 }`}
                             >
                                 {t`Search`}: {submittedQuery}

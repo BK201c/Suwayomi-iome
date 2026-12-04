@@ -197,7 +197,7 @@ export function LibraryPage() {
         <div className="min-h-dvh">
             <PageHeader maxWidthClass="max-w-none">
                 {searchOpen ? (
-                    <div className="flex flex-1 items-center gap-2 rounded-full border border-border bg-surface-elevated/85 px-3.5 py-1.5 backdrop-blur-md">
+                    <div className="liquid-glass flex h-11 flex-1 items-center gap-2 rounded-full px-3.5">
                         <Search className="h-4 w-4 shrink-0 text-muted" />
                         <input
                             type="search"
@@ -234,17 +234,17 @@ export function LibraryPage() {
                                 type="button"
                                 onClick={() => setSearchOpen(true)}
                                 aria-label={t`Search`}
-                                className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated/85 text-muted backdrop-blur-md transition-colors hover:text-fg"
+                                className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-fg/80 hover:text-fg"
                             >
-                                <Search className="h-4 w-4" />
+                                <Search className="h-4.5 w-4.5" />
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setFilterOpen(true)}
                                 aria-label={t`Filter`}
-                                className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated/85 text-muted backdrop-blur-md transition-colors hover:text-fg"
+                                className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-fg/80 hover:text-fg"
                             >
-                                <SlidersHorizontal className="h-4 w-4" />
+                                <SlidersHorizontal className="h-4.5 w-4.5" />
                             </button>
                             <button
                                 type="button"
@@ -253,22 +253,22 @@ export function LibraryPage() {
                                     setSelectedIds(new Set());
                                 }}
                                 aria-label={t`Select`}
-                                className={`flex h-9 w-9 items-center justify-center rounded-full border border-border backdrop-blur-md transition-colors ${
+                                className={`liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full ${
                                     selectMode
-                                        ? 'bg-accent-soft text-accent'
-                                        : 'bg-surface-elevated/85 text-muted hover:text-fg'
+                                        ? 'text-accent ring-1 ring-accent/40'
+                                        : 'text-fg/80 hover:text-fg'
                                 }`}
                             >
-                                <CheckSquare className="h-4 w-4" />
+                                <CheckSquare className="h-4.5 w-4.5" />
                             </button>
                             <button
                                 type="button"
                                 onClick={handleGlobalUpdate}
                                 disabled={isUpdatingLibrary}
                                 aria-label={t`Refresh`}
-                                className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated/85 text-muted backdrop-blur-md transition-colors hover:text-fg disabled:opacity-50"
+                                className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-fg/80 hover:text-fg disabled:opacity-50"
                             >
-                                <RefreshCw className={`h-4 w-4 ${isUpdatingLibrary ? 'animate-spin text-accent' : ''}`} />
+                                <RefreshCw className={`h-4.5 w-4.5 ${isUpdatingLibrary ? 'animate-spin text-accent' : ''}`} />
                             </button>
                         </div>
                     </>
@@ -289,7 +289,7 @@ export function LibraryPage() {
                                     className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                                         active
                                             ? 'bg-accent text-white shadow-sm'
-                                            : 'border border-border bg-surface-elevated/85 text-muted backdrop-blur-md hover:text-fg'
+                                            : 'border border-border bg-surface text-muted hover:text-fg'
                                     }`}
                                 >
                                     {cat.name}
@@ -334,7 +334,7 @@ export function LibraryPage() {
 
             {/* Batch action bar */}
             {selectMode && selectedIds.size > 0 && (
-                <div className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-[24px] border border-border bg-surface/85 px-3.5 py-2.5 shadow-xl backdrop-blur-2xl backdrop-saturate-150 md:bottom-5">
+                <div className="liquid-glass fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-full px-4 py-2 md:bottom-5">
                     <span className="text-xs font-semibold text-fg">
                         {selectedIds.size} {t`selected`}
                     </span>

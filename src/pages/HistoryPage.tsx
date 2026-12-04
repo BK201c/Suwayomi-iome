@@ -45,7 +45,7 @@ export function HistoryPage() {
                                 <h2 className="px-1 text-xs font-semibold tracking-wider text-muted uppercase">
                                     {dateLabel}
                                 </h2>
-                                <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
+                                <div className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border bg-surface shadow-xs">
                                     {items.map((ch) => (
                                         <div
                                             key={ch.id}

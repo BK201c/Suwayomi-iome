@@ -260,9 +260,9 @@ export function MorePage() {
                             <Link
                                 key={item.to}
                                 to={item.to}
-                                className="flex items-center gap-3 rounded-3xl border border-border bg-surface/75 p-4 shadow-sm backdrop-blur-xl transition-transform active:scale-[0.98]"
+                                className="flex items-center gap-3 rounded-3xl border border-border bg-surface p-4 shadow-xs transition-transform active:scale-[0.98]"
                             >
-                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-accent-soft text-accent backdrop-blur-md">
+                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-accent-soft text-accent">
                                     <Icon className="h-5 w-5" />
                                 </span>
                                 <div className="min-w-0 flex-1">
@@ -282,7 +282,7 @@ export function MorePage() {
                 </div>
 
                 {/* Discovery & History */}
-                <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
+                <div className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border bg-surface shadow-xs">
                     {primaryLinks.map((item) => {
                         const Icon = item.icon;
                         return (
@@ -307,7 +307,7 @@ export function MorePage() {
                         <Settings className="h-3.5 w-3.5 text-accent" />
                         <span>{t`Server Management`}</span>
                     </div>
-                    <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
+                    <div className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border bg-surface shadow-xs">
                         {managementLinks.map((item) => {
                             const Icon = item.icon;
                             return (
@@ -333,7 +333,7 @@ export function MorePage() {
                         <Server className="h-3.5 w-3.5 text-accent" />
                         <span>{t`Server Actions`}</span>
                     </div>
-                    <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
+                    <div className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border bg-surface shadow-xs">
                         <button
                             type="button"
                             onClick={handleGlobalUpdate}
@@ -365,7 +365,7 @@ export function MorePage() {
                 </section>
 
                 {/* WebUI Self-Update */}
-                <div className="space-y-3 rounded-3xl border border-border bg-surface/75 p-4 shadow-sm backdrop-blur-xl">
+                <div className="space-y-3 rounded-3xl border border-border bg-surface p-4 shadow-xs">
                     <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted uppercase">
                             <RefreshCw className="h-3.5 w-3.5 text-accent" />
@@ -412,7 +412,7 @@ export function MorePage() {
                             type="button"
                             onClick={handleCheckSelfWebUI}
                             disabled={checkingSelfWebui || updatingSelfWebui}
-                            className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl border border-border/70 bg-surface/60 px-4 py-2.5 text-xs font-semibold text-fg transition-colors hover:bg-surface-hover disabled:opacity-50"
+                            className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl border border-border bg-surface-elevated px-4 py-2.5 text-xs font-semibold text-fg transition-colors hover:bg-surface-hover disabled:opacity-50"
                         >
                             <RefreshCw className={`h-3.5 w-3.5 text-accent ${checkingSelfWebui ? 'animate-spin' : ''}`} />
                             <span>{checkingSelfWebui ? t`Checking...` : t`Check for updates`}</span>
@@ -445,7 +445,7 @@ export function MorePage() {
 
                 {/* Server Info & Updates */}
                 {about && (
-                    <div className="space-y-3 rounded-3xl border border-border bg-surface/75 p-4 shadow-sm backdrop-blur-xl">
+                    <div className="space-y-3 rounded-3xl border border-border bg-surface p-4 shadow-xs">
                         <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted uppercase">
                             <Info className="h-3.5 w-3.5 text-accent" />
                             <span>{t`Server Info`}</span>

@@ -390,7 +390,7 @@ export function ReaderChrome({
                         disabled={!hasPrevChapter}
                         onClick={onPreviousChapter}
                         aria-label={t`Previous Chapter`}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface/80 text-fg shadow-lg backdrop-blur-2xl backdrop-saturate-150 hover:bg-surface-hover disabled:opacity-35"
+                        className="liquid-glass-pill flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg disabled:opacity-35"
                     >
                         <ChevronUp className="h-5 w-5" />
                     </button>
@@ -408,7 +408,7 @@ export function ReaderChrome({
                         disabled={!hasNextChapter}
                         onClick={onNextChapter}
                         aria-label={t`Next Chapter`}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface/80 text-fg shadow-lg backdrop-blur-2xl backdrop-saturate-150 hover:bg-surface-hover disabled:opacity-35"
+                        className="liquid-glass-pill flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg disabled:opacity-35"
                     >
                         <ChevronDown className="h-5 w-5" />
                     </button>
@@ -430,7 +430,7 @@ export function ReaderChrome({
                             disabled={leadingChapterDisabled}
                             onClick={leadingChapterAction}
                             aria-label={isRtl ? t`Next Chapter` : t`Previous Chapter`}
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface/80 text-fg shadow-lg backdrop-blur-2xl backdrop-saturate-150 hover:bg-surface-hover disabled:opacity-35"
+                            className="liquid-glass-pill flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg disabled:opacity-35"
                         >
                             <ChevronLeft className="h-5 w-5" />
                         </button>
@@ -448,7 +448,7 @@ export function ReaderChrome({
                             disabled={trailingChapterDisabled}
                             onClick={trailingChapterAction}
                             aria-label={isRtl ? t`Previous Chapter` : t`Next Chapter`}
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface/80 text-fg shadow-lg backdrop-blur-2xl backdrop-saturate-150 hover:bg-surface-hover disabled:opacity-35"
+                            className="liquid-glass-pill flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg disabled:opacity-35"
                         >
                             <ChevronRight className="h-5 w-5" />
                         </button>

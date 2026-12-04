@@ -96,11 +96,11 @@ export function BrowsePage() {
         <div className="min-h-dvh">
             <PageHeader maxWidthClass="max-w-4xl">
                 <h1 className="text-lg font-bold tracking-tight text-fg">{t`Browse`}</h1>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                     <Link
                         to={AppRoutes.sources.children.searchAll.path()}
                         aria-label={t`Global search`}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-elevated/85 px-3 py-1.5 text-xs font-medium text-fg backdrop-blur-md hover:bg-surface-hover"
+                        className="liquid-glass-pill inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-fg"
                     >
                         <Globe className="h-3.5 w-3.5 text-accent" />
                         <span>{t`Global search`}</span>
@@ -111,10 +111,10 @@ export function BrowsePage() {
                             onClick={handleRefreshExtensions}
                             disabled={refreshingExts}
                             aria-label={t`Refresh`}
-                            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated/85 text-muted backdrop-blur-md hover:text-fg"
+                            className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-fg/80 hover:text-fg"
                         >
                             <RefreshCw
-                                className={`h-4 w-4 ${refreshingExts ? 'animate-spin text-accent' : ''}`}
+                                className={`h-4.5 w-4.5 ${refreshingExts ? 'animate-spin text-accent' : ''}`}
                             />
                         </button>
                     )}
@@ -123,7 +123,7 @@ export function BrowsePage() {
 
             <div className="mx-auto max-w-4xl px-3 pt-1 sm:px-4">
                 <div className="mb-3 space-y-2.5">
-                    <div className="grid grid-cols-2 rounded-full border border-border bg-surface-elevated/85 p-1 backdrop-blur-md">
+                    <div className="grid grid-cols-2 rounded-full border border-border bg-surface p-1">
                         {(
                             [
                                 ['sources', t`Sources`],
@@ -143,7 +143,7 @@ export function BrowsePage() {
                         ))}
                     </div>
 
-                    <div className="flex items-center gap-2 rounded-full border border-border bg-surface-elevated/85 px-3.5 py-2 backdrop-blur-md">
+                    <div className="flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-2">
                         <Search className="h-4 w-4 shrink-0 text-muted" />
                         <input
                             type="search"

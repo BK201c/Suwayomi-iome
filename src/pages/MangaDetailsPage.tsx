@@ -320,24 +320,24 @@ export function MangaDetailsPage() {
     return (
         <div className="relative min-h-dvh pb-28">
             <PageHeader>
-                <div className="flex min-w-0 items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2.5">
                     <button
                         type="button"
                         onClick={() => navigate(-1)}
                         aria-label={t`Back`}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-fg hover:bg-surface-hover"
+                        className="liquid-glass-pill flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg"
                     >
                         <ArrowLeft className="h-5 w-5" />
                     </button>
                     <h1 className="truncate text-sm font-semibold text-fg sm:text-base">{manga.title}</h1>
                 </div>
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex shrink-0 items-center gap-2">
                     <button
                         type="button"
                         onClick={handleRefresh}
                         disabled={isRefreshing}
                         aria-label={t`Refresh`}
-                        className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-surface-hover hover:text-fg"
+                        className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-fg/80 hover:text-fg"
                     >
                         <RefreshCw className={`h-4.5 w-4.5 ${isRefreshing ? 'animate-spin text-accent' : ''}`} />
                     </button>
@@ -347,7 +347,7 @@ export function MangaDetailsPage() {
                             target="_blank"
                             rel="noreferrer"
                             aria-label={t`Open source URL`}
-                            className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-surface-hover hover:text-fg"
+                            className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-fg/80 hover:text-fg"
                         >
                             <ExternalLink className="h-4.5 w-4.5" />
                         </a>
@@ -543,7 +543,7 @@ export function MangaDetailsPage() {
                     {chaptersLoading && !visibleChapters.length ? (
                         <LoadingPlaceholder label={t`Loading chapters...`} />
                     ) : (
-                        <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
+                        <div className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border bg-surface shadow-xs">
                             {visibleChapters.map((ch) => {
                                 const selected = selectMode && selectedChapterIds.has(ch.id);
                                 const chapterSummary = (
@@ -657,7 +657,7 @@ export function MangaDetailsPage() {
 
             {/* Floating batch action bar */}
             {selectMode && selectedChapters.length > 0 && (
-                <div className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-[24px] border border-border bg-surface/85 px-3.5 py-2.5 shadow-xl backdrop-blur-2xl backdrop-saturate-150 md:bottom-5">
+                <div className="liquid-glass fixed inset-x-4 bottom-[max(0.625rem,calc(env(safe-area-inset-bottom,0px)*0.6))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-full px-3.5 py-2 md:bottom-5">
                     <div className="flex min-w-0 items-center gap-2">
                         <button
                             type="button"

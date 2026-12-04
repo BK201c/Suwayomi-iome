@@ -57,9 +57,9 @@ export function DownloadsPage() {
                                 type="button"
                                 onClick={() => requestManager.clearDownloads()}
                                 aria-label="Clear queue"
-                                className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated/85 text-muted backdrop-blur-md hover:text-rose-400"
+                                className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-fg/80 hover:text-rose-400"
                             >
-                                <Trash2 className="h-4 w-4" />
+                                <Trash2 className="h-4.5 w-4.5" />
                             </button>
                         </>
                     )}
@@ -74,7 +74,7 @@ export function DownloadsPage() {
                         {t`Download queue is empty.`}
                     </div>
                 ) : (
-                    <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
+                    <div className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border bg-surface shadow-xs">
                         {queue.map((item) => {
                             const pct = Math.round(item.progress * 100);
                             return (

@@ -84,11 +84,11 @@ export function GlobalSearchPage() {
                         type="button"
                         onClick={() => navigate(-1)}
                         aria-label={t`Back`}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-fg hover:bg-surface-hover"
+                        className="liquid-glass-pill flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg"
                     >
                         <ArrowLeft className="h-5 w-5" />
                     </button>
-                    <div className="flex flex-1 items-center gap-2 rounded-full border border-border bg-surface-elevated/85 px-3 py-1.5 backdrop-blur-md">
+                    <div className="liquid-glass flex h-11 flex-1 items-center gap-2 rounded-full px-3.5">
                         <Search className="h-4 w-4 shrink-0 text-muted" />
                         <input
                             type="search"
@@ -102,7 +102,7 @@ export function GlobalSearchPage() {
                     <button
                         type="submit"
                         disabled={searching}
-                        className="shrink-0 rounded-full bg-accent px-3.5 py-2 text-xs font-semibold text-white shadow-xs"
+                        className="h-11 shrink-0 rounded-full bg-accent px-4 text-xs font-semibold text-white shadow-sm transition-transform active:scale-95"
                     >
                         {t`Search`}
                     </button>

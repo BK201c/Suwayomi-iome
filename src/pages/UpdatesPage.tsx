@@ -50,9 +50,9 @@ export function UpdatesPage() {
                     onClick={triggerUpdate}
                     disabled={updating}
                     aria-label={t`Refresh`}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated/85 text-muted backdrop-blur-md transition-colors hover:text-fg"
+                    className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-fg/80 hover:text-fg"
                 >
-                    <RefreshCw className={`h-4 w-4 ${updating ? 'animate-spin text-accent' : ''}`} />
+                    <RefreshCw className={`h-4.5 w-4.5 ${updating ? 'animate-spin text-accent' : ''}`} />
                 </button>
             </PageHeader>
 
@@ -70,7 +70,7 @@ export function UpdatesPage() {
                                 <h2 className="px-1 text-xs font-semibold tracking-wider text-muted uppercase">
                                     {dateLabel}
                                 </h2>
-                                <div className="divide-y divide-border/50 overflow-hidden rounded-3xl border border-border bg-surface/75 shadow-sm backdrop-blur-xl">
+                                <div className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border bg-surface shadow-xs">
                                     {items.map((ch) => (
                                         <div
                                             key={ch.id}

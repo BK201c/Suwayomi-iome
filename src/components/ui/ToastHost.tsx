@@ -2,10 +2,10 @@ import { X, CheckCircle2, AlertCircle, Info, AlertTriangle } from 'lucide-react'
 import { useToastStore } from '@/base/notification/Notifications.ts';
 
 const LEVEL_STYLES = {
-    info: 'border-accent/40 bg-surface text-fg',
-    success: 'border-emerald-500/30 bg-surface text-fg',
-    warning: 'border-amber-500/40 bg-surface text-fg',
-    error: 'border-rose-500/40 bg-surface text-fg',
+    info: 'border-accent/40 text-fg',
+    success: 'border-emerald-500/30 text-fg',
+    warning: 'border-amber-500/40 text-fg',
+    error: 'border-rose-500/40 text-fg',
 } as const;
 
 const LEVEL_ICON = {
@@ -24,12 +24,12 @@ export function ToastHost() {
     return (
         <div
             aria-live="polite"
-            className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] z-50 flex flex-col items-center gap-2 px-4 md:bottom-5 md:items-end"
+            className="pointer-events-none fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] z-50 flex flex-col items-center gap-2 px-4 md:bottom-5 md:items-end"
         >
             {items.map((toast) => (
                 <div
                     key={toast.id}
-                    className={`pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-2xl border px-3.5 py-2.5 shadow-xl backdrop-blur-2xl backdrop-saturate-150 transition-all ${LEVEL_STYLES[toast.level]}`}
+                    className={`liquid-glass pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-2xl px-3.5 py-2.5 transition-all ${LEVEL_STYLES[toast.level]}`}
                 >
                     <div className="mt-0.5">{LEVEL_ICON[toast.level]}</div>
                     <div className="min-w-0 flex-1 text-sm">

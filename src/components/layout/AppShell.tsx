@@ -58,7 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                                 className={({ isActive }) =>
                                     `flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-all ${
                                         isActive
-                                            ? 'border border-border bg-accent-soft text-accent shadow-xs'
+                                            ? 'liquid-glass-active border border-border/60 text-accent'
                                             : 'text-muted hover:bg-surface-hover hover:text-fg'
                                     }`
                                 }
@@ -72,16 +72,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             </aside>
 
             {/* Main content area — scrolls in normal window document flow for instant iOS Safari swipe-back */}
-            <main className="min-w-0 flex-1 pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:pb-6">
+            <main className="min-w-0 flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-6">
                 {children}
             </main>
 
-            {/* Mobile floating Liquid Glass capsule dock with iPhone safe area */}
+            {/* Mobile floating Liquid Glass capsule dock anchored close to iPhone Home Indicator */}
             <nav
                 aria-label="Mobile navigation"
-                className="pointer-events-none fixed inset-x-0 bottom-[calc(0.55rem+env(safe-area-inset-bottom,0px))] z-30 px-3 md:hidden"
+                className="pointer-events-none fixed inset-x-0 bottom-[max(0.625rem,calc(env(safe-area-inset-bottom,0px)*0.6))] z-30 px-4 md:hidden"
             >
-                <div className="pointer-events-auto mx-auto grid h-15 max-w-md grid-cols-4 items-center gap-1 rounded-[28px] border border-border bg-surface/80 px-1.5 shadow-xl backdrop-blur-2xl backdrop-saturate-150">
+                <div className="liquid-glass pointer-events-auto mx-auto grid h-14 max-w-[23rem] grid-cols-4 items-center gap-1 rounded-full p-1">
                     {MOBILE_TABS.map((item) => {
                         const Icon = item.icon;
                         return (
@@ -90,10 +90,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                                 to={item.to}
                                 end={item.to === AppRoutes.root.path}
                                 className={({ isActive }) =>
-                                    `flex h-12 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[10px] font-semibold transition-all active:scale-95 ${
+                                    `flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-all duration-150 active:scale-95 ${
                                         isActive
-                                            ? 'bg-accent-soft text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
-                                            : 'text-muted hover:text-fg'
+                                            ? 'liquid-glass-active text-accent'
+                                            : 'text-fg/70 hover:text-fg'
                                     }`
                                 }
                             >
