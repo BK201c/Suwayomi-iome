@@ -92,7 +92,7 @@ export function MorePage() {
         },
         {
             to: AppRoutes.sources.children.searchAll.path(),
-            label: t`Global search`,
+            label: t`Search`,
             subtitle: t`All sources`,
             icon: Globe,
             badge: null as number | null,
@@ -282,7 +282,7 @@ export function MorePage() {
     return (
         <div className="min-h-dvh">
             <PageHeader maxWidthClass="max-w-2xl">
-                <h1 className="text-lg font-bold tracking-tight text-fg">{t`More`}</h1>
+                <h1 className="text-lg font-bold tracking-tight text-fg">{t`Settings`}</h1>
             </PageHeader>
 
             <div className="mx-auto max-w-2xl space-y-6 px-4 pt-2 pb-8">
@@ -459,7 +459,7 @@ export function MorePage() {
                             </dl>
                         )}
 
-                        <div className="space-y-3 border-t border-border/60 pt-3">
+                        <div className={about ? 'space-y-3 border-t border-border/60 pt-3' : 'space-y-3'}>
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs font-semibold text-fg">{t`WebUI Update`}</span>
                                 {selfWebuiState.supported === true &&

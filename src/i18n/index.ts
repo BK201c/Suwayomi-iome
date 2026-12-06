@@ -29,7 +29,7 @@ const ZH_MESSAGES: Record<string, string> = {
     Extensions: '扩展',
     Migrate: '迁移',
     Search: '搜索',
-    'Global search': '全局搜索',
+    'Global search': '搜索',
     Filter: '筛选',
     Sort: '排序',
     Display: '显示',
@@ -303,7 +303,7 @@ const ZH_MESSAGES: Record<string, string> = {
     'No results returned from source.': '该图源未返回结果。',
     'Search this source...': '搜索当前图源...',
     'Searching across installed sources...': '正在检索已安装图源...',
-    'Enter a title to search across installed sources.': '输入关键词即可跨图源全局搜索。',
+    'Enter a title to search across installed sources.': '输入关键词即可跨图源搜索。',
     'Show more': '展开更多',
     // Updates / History / Downloads / More / Settings
     'Loading updates...': '正在加载最近更新...',

@@ -160,7 +160,7 @@ export function HomePage() {
                 <div className="flex items-center gap-2">
                     <Link
                         to={AppRoutes.sources.children.searchAll.path()}
-                        aria-label={t`Global search`}
+                        aria-label={t`Search`}
                         className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-fg/80 hover:text-fg"
                     >
                         <Search className="h-4.5 w-4.5" />

@@ -99,11 +99,11 @@ export function BrowsePage() {
                 <div className="flex items-center gap-2">
                     <Link
                         to={AppRoutes.sources.children.searchAll.path()}
-                        aria-label={t`Global search`}
+                        aria-label={t`Search`}
                         className="liquid-glass-pill inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-fg"
                     >
                         <Globe className="h-3.5 w-3.5 text-accent" />
-                        <span>{t`Global search`}</span>
+                        <span>{t`Search`}</span>
                     </Link>
                     {tab === 'extensions' && (
                         <button

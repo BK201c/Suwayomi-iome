@@ -95,7 +95,7 @@ export function GlobalSearchPage() {
                             autoFocus
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
-                            placeholder={t`Global search`}
+                            placeholder={t`Search`}
                             className="w-full bg-transparent text-base text-fg outline-none placeholder:text-muted sm:text-sm"
                         />
                     </div>

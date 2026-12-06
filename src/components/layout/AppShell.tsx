@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { matchPath, NavLink, useLocation } from 'react-router-dom';
-import { Bell, BookOpen, Compass, Download, Home, MoreHorizontal, Search, Settings } from 'lucide-react';
+import { Bell, BookOpen, Compass, Download, History, Home, Search, Settings } from 'lucide-react';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { useLingui } from '@/i18n/index.ts';
 import { useThemeStore } from '@/state/themeStore.ts';
@@ -15,7 +15,7 @@ const MOBILE_TABS: NavTab[] = [
     { to: AppRoutes.root.path, labelKey: 'Home', icon: Home },
     { to: AppRoutes.library.path(), labelKey: 'Library', icon: BookOpen },
     { to: AppRoutes.updates.path, labelKey: 'Updates', icon: Bell },
-    { to: AppRoutes.more.path, labelKey: 'More', icon: MoreHorizontal },
+    { to: AppRoutes.more.path, labelKey: 'Settings', icon: Settings },
 ];
 
 const DESKTOP_LINKS: NavTab[] = [
@@ -23,10 +23,10 @@ const DESKTOP_LINKS: NavTab[] = [
     { to: AppRoutes.library.path(), labelKey: 'Library', icon: BookOpen },
     { to: AppRoutes.updates.path, labelKey: 'Updates', icon: Bell },
     { to: AppRoutes.sources.path, labelKey: 'Browse', icon: Compass },
-    { to: AppRoutes.sources.children.searchAll.path(), labelKey: 'Global search', icon: Search },
+    { to: AppRoutes.sources.children.searchAll.path(), labelKey: 'Search', icon: Search },
     { to: AppRoutes.downloads.path, labelKey: 'Downloads', icon: Download },
-    { to: AppRoutes.more.path, labelKey: 'More', icon: MoreHorizontal },
-    { to: AppRoutes.settings.path, labelKey: 'Settings', icon: Settings },
+    { to: AppRoutes.history.path, labelKey: 'History', icon: History },
+    { to: AppRoutes.more.path, labelKey: 'Settings', icon: Settings },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {

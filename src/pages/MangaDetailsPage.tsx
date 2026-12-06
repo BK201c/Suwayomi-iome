@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
     ArrowLeft,
@@ -63,6 +63,27 @@ export function MangaDetailsPage() {
     const { t } = useLingui();
     const numericId = Number(mangaId ?? 0);
     const thumbnailBackdrop = useThemeStore((s) => s.thumbnailBackdrop);
+    const uiStyle = useThemeStore((s) => s.uiStyle);
+    const [scrolledPastHero, setScrolledPastHero] = useState(
+        () => typeof window !== 'undefined' && window.scrollY > 110,
+    );
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        let raf: number | null = null;
+        const onScroll = () => {
+            if (raf !== null) return;
+            raf = window.requestAnimationFrame(() => {
+                raf = null;
+                setScrolledPastHero(window.scrollY > 110);
+            });
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            if (raf !== null) window.cancelAnimationFrame(raf);
+        };
+    }, []);
 
     const { data: mangaData, loading: mangaLoading } = requestManager.useGetManga<
         GetMangaScreenQuery,
@@ -317,9 +338,26 @@ export function MangaDetailsPage() {
         );
     }
 
+    const showHeaderTitle = uiStyle !== 'liquid-glass' || scrolledPastHero;
+
     return (
         <div className="relative min-h-dvh pb-28">
-            <PageHeader>
+            {/* Full-bleed blurred hero artwork extending seamlessly behind top safe area & header */}
+            {thumbnailBackdrop && backdropUrl && (
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[28rem] overflow-hidden opacity-45"
+                >
+                    <img
+                        src={backdropUrl}
+                        alt=""
+                        className="h-full w-full scale-110 object-cover blur-3xl"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-b from-bg/10 via-bg/65 to-bg" />
+                </div>
+            )}
+
+            <PageHeader maxWidthClass="max-w-4xl">
                 <div className="flex min-w-0 items-center gap-2.5">
                     <button
                         type="button"
@@ -329,50 +367,54 @@ export function MangaDetailsPage() {
                     >
                         <ArrowLeft className="h-5 w-5" />
                     </button>
-                    <h1 className="truncate text-sm font-semibold text-fg sm:text-base">{manga.title}</h1>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={handleRefresh}
-                        disabled={isRefreshing}
-                        aria-label={t`Refresh`}
-                        className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-fg/80 hover:text-fg"
+                    <h1
+                        className={`truncate text-sm font-semibold text-fg transition-all duration-200 sm:text-base ${
+                            showHeaderTitle
+                                ? 'translate-y-0 opacity-100'
+                                : 'pointer-events-none -translate-y-1 opacity-0'
+                        }`}
                     >
-                        <RefreshCw className={`h-4.5 w-4.5 ${isRefreshing ? 'animate-spin text-accent' : ''}`} />
-                    </button>
-                    {manga.realUrl && (
+                        {manga.title}
+                    </h1>
+                </div>
+                {manga.realUrl ? (
+                    <div className="liquid-glass flex h-11 shrink-0 items-center rounded-full px-1">
+                        <button
+                            type="button"
+                            onClick={handleRefresh}
+                            disabled={isRefreshing}
+                            aria-label={t`Refresh`}
+                            className="flex h-10 w-10 items-center justify-center rounded-full text-fg transition-transform active:scale-90 disabled:opacity-50"
+                        >
+                            <RefreshCw className={`h-4.5 w-4.5 ${isRefreshing ? 'animate-spin text-accent' : ''}`} />
+                        </button>
                         <a
                             href={manga.realUrl}
                             target="_blank"
                             rel="noreferrer"
                             aria-label={t`Open source URL`}
-                            className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-fg/80 hover:text-fg"
+                            className="flex h-10 w-10 items-center justify-center rounded-full text-fg transition-transform active:scale-90"
                         >
                             <ExternalLink className="h-4.5 w-4.5" />
                         </a>
-                    )}
-                </div>
+                    </div>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={handleRefresh}
+                        disabled={isRefreshing}
+                        aria-label={t`Refresh`}
+                        className="liquid-glass-pill flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg disabled:opacity-50"
+                    >
+                        <RefreshCw className={`h-4.5 w-4.5 ${isRefreshing ? 'animate-spin text-accent' : ''}`} />
+                    </button>
+                )}
             </PageHeader>
 
-            <main>
-                {/* Tsumiru-style blurred artwork hero */}
-                <section className="relative overflow-hidden">
-                    {thumbnailBackdrop && backdropUrl && (
-                        <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 overflow-hidden opacity-35"
-                        >
-                            <img
-                                src={backdropUrl}
-                                alt=""
-                                className="h-full w-full scale-110 object-cover blur-2xl"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-b from-bg/20 via-bg/75 to-bg" />
-                        </div>
-                    )}
-
-                    <div className="relative mx-auto max-w-4xl px-4 pt-5 pb-4">
+            <main className="relative">
+                {/* Hero cover & quick actions */}
+                <section className="relative">
+                    <div className="relative mx-auto max-w-4xl px-4 pt-2 pb-4">
                         <div className="flex gap-4 sm:gap-6">
                             <div className="w-28 shrink-0 sm:w-36">
                                 <AuthenticatedImage
