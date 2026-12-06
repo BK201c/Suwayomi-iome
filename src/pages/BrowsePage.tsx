@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
     Compass,
     Download,
-    Globe,
     Pin,
     PinOff,
     RefreshCw,
@@ -96,29 +95,19 @@ export function BrowsePage() {
         <div className="min-h-dvh">
             <PageHeader maxWidthClass="max-w-4xl">
                 <h1 className="text-lg font-bold tracking-tight text-fg">{t`Browse`}</h1>
-                <div className="flex items-center gap-2">
-                    <Link
-                        to={AppRoutes.sources.children.searchAll.path()}
-                        aria-label={t`Search`}
-                        className="liquid-glass-pill inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-fg"
+                {tab === 'extensions' && (
+                    <button
+                        type="button"
+                        onClick={handleRefreshExtensions}
+                        disabled={refreshingExts}
+                        aria-label={t`Refresh`}
+                        className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-fg/80 hover:text-fg"
                     >
-                        <Globe className="h-3.5 w-3.5 text-accent" />
-                        <span>{t`Search`}</span>
-                    </Link>
-                    {tab === 'extensions' && (
-                        <button
-                            type="button"
-                            onClick={handleRefreshExtensions}
-                            disabled={refreshingExts}
-                            aria-label={t`Refresh`}
-                            className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-fg/80 hover:text-fg"
-                        >
-                            <RefreshCw
-                                className={`h-4.5 w-4.5 ${refreshingExts ? 'animate-spin text-accent' : ''}`}
-                            />
-                        </button>
-                    )}
-                </div>
+                        <RefreshCw
+                            className={`h-4.5 w-4.5 ${refreshingExts ? 'animate-spin text-accent' : ''}`}
+                        />
+                    </button>
+                )}
             </PageHeader>
 
             <div className="mx-auto max-w-4xl px-3 pt-1 sm:px-4">
